@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Web/Program.cs
+//  Responsable  : Othmane
+//  Rôle         : Démarrage du site : services (base, e-mails, authentification), pipeline HTTP et routes.
+//  À retenir    : builder.Services = ce que le site utilise ; app.Use... = ce que traverse chaque requête.
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Logging;
 using Hotel.Core.Services;
@@ -13,12 +19,11 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
     var hotelInfo = builder.Configuration.GetSection("Hotel").Get<HotelInfo>() ?? new HotelInfo();
-    var provider = DbConfig.ParseProvider(builder.Configuration["Database:Provider"]);
-    var connectionString = DbConfig.ResolveConnectionString(provider, builder.Configuration.GetConnectionString("Hotel"));
-    Func<HotelDbContext> createDb = () => new HotelDbContext(DbConfig.BuildOptions(provider, connectionString));
+    var connectionString = builder.Configuration.GetConnectionString("Hotel") ?? DbConfig.DefaultConnection;
+    Func<HotelDbContext> createDb = () => DbConfig.CreateContext(connectionString);
 
     builder.Host.UseSerilog((ctx, cfg) => LogConfig.Configure(cfg, "web", createDb).WriteTo.Console());
-    builder.Services.AddDbContext<HotelDbContext>(o => o.UseHotelDatabase(provider, connectionString));
+    builder.Services.AddDbContext<HotelDbContext>(o => o.UseHotelDatabase(connectionString));
     builder.Services.AddSingleton(hotelInfo);
     builder.Services.AddSingleton(new EmailQueue(createDb));
     builder.Services.AddHostedService<EmailBackgroundService>();
@@ -65,7 +70,7 @@ try
     app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
         .WithStaticAssets();
 
-    Log.Information("Front-office démarré, base : {Db}", connectionString);
+    Log.Information("Front-office démarré");
     app.Run();
 }
 catch (Exception ex) when (ex is not HostAbortedException)

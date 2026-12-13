@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/DataExchangeService.cs
+//  Responsable  : Reda
+//  Rôle         : Import et export Excel (ClosedXML) et CSV (CsvHelper).
+//  À retenir    : Export = liste -> fichier ; import = fichier -> base, avec un rapport des lignes rejetées.
+// ============================================================================================
 using System.Globalization;
 using ClosedXML.Excel;
 using CsvHelper;

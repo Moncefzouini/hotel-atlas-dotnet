@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Web/Controllers/AccountController.cs
+//  Responsable  : Othmane
+//  Rôle         : Inscription, connexion, déconnexion et profil des clients.
+//  À retenir    : Connexion par cookie : le ClientId est rangé dans les « claims » de l'utilisateur.
+// ============================================================================================
 using System.Security.Claims;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;

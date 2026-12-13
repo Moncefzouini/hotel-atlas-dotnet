@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/PaymentsView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Paiements : encaissement, remboursement (montant négatif), total, export.
+//  À retenir    : Le reçu est envoyé par e-mail au client.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;

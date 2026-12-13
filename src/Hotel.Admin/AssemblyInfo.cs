@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/AssemblyInfo.cs
+//  Responsable  : Houssam
+//  Rôle         : Fichier technique WPF (emplacement des thèmes). Rien à modifier.
+//  À retenir    : Généré par le modèle de projet WPF.
+// ============================================================================================
 using System.Windows;
 
 [assembly:ThemeInfo(

@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Web/Controllers/ReservationsController.cs
+//  Responsable  : Othmane
+//  Rôle         : Espace client : réserver, voir ses réservations, PDF, QR, annuler, vérifier un bon.
+//  À retenir    : [Authorize] : il faut être connecté ; chaque requête est filtrée par le ClientId connecté.
+// ============================================================================================
 using Hotel.Core.Common;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;

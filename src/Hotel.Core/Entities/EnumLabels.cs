@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Entities/EnumLabels.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Libellés français des énumérations (ex. Confirmee -> « Confirmée »).
+//  À retenir    : Toujours afficher x.Label() plutôt que le nom brut de l'enum.
+// ============================================================================================
 namespace Hotel.Core.Entities;
 
 /// <summary>Libellés français (avec accents) des énumérations, pour l'affichage.</summary>

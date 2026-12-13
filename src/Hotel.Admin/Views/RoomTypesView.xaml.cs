@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/RoomTypesView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Types de chambres, leurs photos et leurs tarifs saisonniers.
+//  À retenir    : Les photos sont stockées en base (table RoomTypeImages).
+// ============================================================================================
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;

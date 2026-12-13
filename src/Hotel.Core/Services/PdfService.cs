@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/PdfService.cs
+//  Responsable  : Reda
+//  Rôle         : Génère le bon de réservation PDF avec QuestPDF.
+//  À retenir    : Le PDF contient le client, la chambre, le détail du prix, les paiements et le QR code.
+// ============================================================================================
 using System.Globalization;
 using Hotel.Core.Entities;
 using QuestPDF.Fluent;

@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/LoginWindow.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Fenêtre de connexion des employés.
+//  À retenir    : Vérifie le mot de passe avec PasswordHasher.Verify et refuse les comptes désactivés.
+// ============================================================================================
 using System.Windows;
 using Hotel.Core.Services;
 using Microsoft.EntityFrameworkCore;

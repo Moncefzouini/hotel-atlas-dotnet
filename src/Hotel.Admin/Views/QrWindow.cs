@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/QrWindow.cs
+//  Responsable  : Houssam
+//  Rôle         : Petite fenêtre qui affiche le QR code d'une réservation.
+//  À retenir    : L'image vient de QrCodeService.
+// ============================================================================================
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;

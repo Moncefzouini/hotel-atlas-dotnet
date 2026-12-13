@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/MainWindow.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Fenêtre principale : menu latéral, changement d'écran, badge des alertes et bandeau SMTP.
+//  À retenir    : Le menu affiche certains écrans seulement à l'administrateur.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;

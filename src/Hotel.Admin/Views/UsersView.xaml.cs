@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/UsersView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Comptes des employés (réservé à l'administrateur).
+//  À retenir    : Rôles : Admin, Manager, Réceptionniste.
+// ============================================================================================
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;

@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Entities/Entities.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Les classes du modèle : chaque classe devient une table SQL Server (approche code-first).
+//  À retenir    : Reservation est au centre : un Client + une Room + des dates + un statut + des Payments.
+// ============================================================================================
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 

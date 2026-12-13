@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : tests/Hotel.Tests/ServiceTests.cs
+//  Responsable  : Reda
+//  Rôle         : Les 30 tests unitaires xUnit des règles métier, sur une base SQLite en mémoire.
+//  À retenir    : Chaque test : préparer les données (Arrange), agir (Act), vérifier (Assert). Lancer : dotnet test.
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Hotel.Core.Services;
@@ -292,20 +298,18 @@ public class RoomImageTests
     }
 
     [Fact]
-    public async Task Demo_placeholders_are_replaced_but_custom_photos_are_kept()
+    public async Task Seeder_fills_an_empty_database_with_photos()
     {
-        using var t = new TestDb();
-        var type = new RoomType { Name = "Suite Royale", Capacity = 4, BasePrice = 3200 };
-        type.Images.Add(new RoomTypeImage { FileName = "photo1.png", ContentType = "image/png", IsMain = true, Data = new byte[] { 1 } });
-        type.Images.Add(new RoomTypeImage { FileName = "ma-photo.png", ContentType = "image/png", Data = new byte[] { 2 } });
-        t.Db.RoomTypes.Add(type);
-        t.Db.SaveChanges();
+        // Base vide (sans les données de TestDb) : le seeder doit tout créer lui-même.
+        using var conn = new SqliteConnection("Data Source=:memory:");
+        conn.Open();
+        HotelDbContext NewDb() => new(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(conn).Options);
+        await DbSeeder.InitializeAsync(NewDb());
 
-        await RoomImages.ReplacePlaceholdersAsync(t.NewContext());
-
-        var images = t.NewContext().RoomTypeImages.Where(i => i.RoomTypeId == type.Id).OrderBy(i => i.Id).ToList();
-        Assert.Equal("image/jpeg", images[0].ContentType);
-        Assert.True(images[0].IsMain);
-        Assert.Equal(new byte[] { 2 }, images[1].Data);
+        var db = NewDb();
+        Assert.Equal(3, db.Users.Count());
+        Assert.Equal(5, db.RoomTypes.Count());
+        Assert.All(db.RoomTypeImages.ToList(), i => Assert.Equal("image/jpeg", i.ContentType));
+        Assert.True(db.Reservations.Any());
     }
 }

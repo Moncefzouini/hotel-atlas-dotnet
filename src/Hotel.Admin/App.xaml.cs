@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/App.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Démarrage du back-office : culture française, journaux, base de données, puis fenêtre de connexion.
+//  À retenir    : OnStartup -> Initialize -> DbSeeder -> LoginWindow -> MainWindow.
+// ============================================================================================
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
@@ -30,7 +36,7 @@ public partial class App : Application
         {
             AppServices.Initialize();
             LogConfig.Init("admin", AppServices.CreateDb);
-            Log.Information("Démarrage du back-office (base {Provider})", AppServices.Provider);
+            Log.Information("Démarrage du back-office");
             await using (var db = AppServices.CreateDb())
                 await DbSeeder.InitializeAsync(db);
             _ = Task.Run(() => AppServices.Emails.RunAsync(_cts.Token));

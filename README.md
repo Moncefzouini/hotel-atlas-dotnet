@@ -36,15 +36,12 @@ dotnet test
 Les deux applications utilisent la base **SQL Server `HotelAtlas`** sur l'instance locale SQL Server Express (`.\SQLEXPRESS`, authentification Windows). La connexion se règle dans `appsettings.json` de chaque application :
 
 ```json
-"Database": { "Provider": "SqlServer" },
 "ConnectionStrings": {
   "Hotel": "Server=.\\SQLEXPRESS;Database=HotelAtlas;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
 }
 ```
 
-Au premier lancement, la base est créée automatiquement. Si l'ancienne base SQLite `%LOCALAPPDATA%\HotelReservation\hotel.db` existe, ses données sont importées (identifiants conservés) ; sinon la base est remplie avec des données de démonstration (5 types de chambres avec images et tarifs saisonniers, 21 chambres, 13 clients, environ 700 réservations sur 5 mois, des paiements). Supprimer la base `HotelAtlas` dans SQL Server réinitialise la démo.
-
-Pour revenir à SQLite (sans serveur), mettre `"Provider": "Sqlite"` et `"Hotel": "Data Source={DataFolder}\\hotel.db"`.
+Au premier lancement, la base est créée automatiquement puis remplie avec des données de démonstration (5 types de chambres avec images et tarifs saisonniers, 21 chambres, 13 clients, environ 700 réservations sur 5 mois, des paiements). Supprimer la base `HotelAtlas` dans SQL Server réinitialise la démo.
 
 ### Comptes de démonstration
 
@@ -82,7 +79,7 @@ Pour revenir à SQLite (sans serveur), mettre `"Provider": "Sqlite"` et `"Hotel"
 - Page publique `/Reservations/Verify/{référence}` vers laquelle pointe le QR code : elle vérifie l'authenticité d'un bon.
 
 ### Aspects techniques
-- **Entity Framework Core** (code-first, `EnsureCreated`) sur **SQL Server** (SQLite possible par configuration), partagée entre les deux applications.
+- **Entity Framework Core** (code-first, `EnsureCreated`) sur **SQL Server**, partagée entre les deux applications.
 - **Envoi d'e-mails asynchrone** : les e-mails sont enregistrés dans la table `OutboxEmails` (boîte d'envoi partagée par le site et le back-office), puis envoyés en arrière-plan (un `BackgroundService` côté Web, une tâche de fond côté WPF), avec 3 tentatives et un verrou qui empêche un double envoi.
 - **Journaux** Serilog écrits dans la table `Logs` de SQL Server (colonne `Application` = `web` ou `admin`), conservés 30 jours et consultables dans le back-office (menu Journaux).
 - Règles métier centralisées dans `Hotel.Core` (disponibilité, chevauchements, capacité, transitions de statut, solde) et couvertes par des tests.
@@ -93,7 +90,23 @@ Tout est stocké dans SQL Server : rien n'est écrit sur le disque local.
 
 - Les paramètres SMTP sont dans la table `EmailSettings`. Un administrateur les modifie dans le back-office, menu **E-mails > Paramètres SMTP** (avec Gmail : serveur `smtp.gmail.com`, port 587, l'adresse Gmail comme identifiant et un mot de passe d'application de 16 lettres). Le bouton **Envoyer un e-mail de test** vérifie la configuration.
 - Tant que les paramètres sont incomplets, les e-mails restent « En attente » dans la boîte d'envoi et partent dès que la configuration est enregistrée. Les e-mails en échec peuvent être renvoyés depuis le même écran.
-- Au premier lancement de cette version, l'ancien fichier `smtp.json` et les anciens e-mails `.eml` du dossier `%LOCALAPPDATA%\HotelReservation` sont repris dans la base.
+
+## Guide de lecture du code
+
+Chaque fichier C# commence par un en-tête **Fichier / Responsable / Rôle / À retenir**. Pour comprendre le projet, lire dans cet ordre :
+
+1. `Hotel.Core/Entities/Entities.cs` : les tables (Client, Room, Reservation, Payment...).
+2. `Hotel.Core/Data/HotelDbContext.cs` : comment ces classes deviennent des tables SQL Server.
+3. `Hotel.Core/Services/ReservationService.cs` et `PricingService.cs` : les règles métier (disponibilité, prix).
+4. `Hotel.Web/Controllers/ReservationsController.cs` : une réservation côté client, du formulaire à l'e-mail.
+5. `Hotel.Admin/ViewModels/PagedListViewModel.cs` puis `Views/ReservationsView.xaml.cs` : une liste du back-office.
+
+| Membre | Partie | Dossiers |
+|---|---|---|
+| Moncef Zouini (chef de projet) | Modèle de données, base SQL Server, règles métier | `Hotel.Core/Entities`, `Data`, `Common`, services Reservation, Pricing, Alert, Dashboard |
+| Houssam | Back-office WPF | `Hotel.Admin` |
+| Othmane | Site client ASP.NET Core MVC | `Hotel.Web` |
+| Reda | Documents, e-mails, journaux, tests | services Pdf, QrCode, DataExchange, Email, `Logging`, `Hotel.Tests` |
 
 ## Architecture
 
@@ -145,7 +158,7 @@ Une chambre est **occupée** sur `[CheckIn, CheckOut[` par toute réservation *E
 
 ## Bibliothèques utilisées
 
-EF Core Sqlite, BCrypt.Net-Next, QuestPDF (licence Community), QRCoder, ClosedXML, CsvHelper, MailKit, Serilog, CommunityToolkit.Mvvm, xUnit.
+EF Core SQL Server (SQLite en mémoire pour les tests), BCrypt.Net-Next, QuestPDF (licence Community), QRCoder, ClosedXML, CsvHelper, MailKit, Serilog, CommunityToolkit.Mvvm, xUnit.
 
 ## Photos des chambres
 

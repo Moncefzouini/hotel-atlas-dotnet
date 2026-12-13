@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/ViewModels/ListViewModels.cs
+//  Responsable  : Houssam
+//  Rôle         : Les ViewModels de chaque liste (employés, clients, chambres, réservations, paiements...).
+//  À retenir    : BuildQuery() applique la recherche et les filtres de l'écran à la requête EF Core.
+// ============================================================================================
 using CommunityToolkit.Mvvm.ComponentModel;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;

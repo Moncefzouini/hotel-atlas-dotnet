@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/AlertsView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Alertes générées automatiquement, marquées lues ou non lues.
+//  À retenir    : Le bouton « Analyser » relance AlertService.GenerateAsync().
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;

@@ -1,4 +1,9 @@
-using System.IO.Compression;
+// ============================================================================================
+//  Fichier      : Hotel.Core/Data/DbSeeder.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Au démarrage : crée la base si elle n'existe pas et la remplit avec des données de démonstration.
+//  À retenir    : 3 employés, 5 types, 21 chambres, 13 clients et des réservations passées/futures.
+// ============================================================================================
 using Hotel.Core.Entities;
 using Hotel.Core.Services;
 using Microsoft.EntityFrameworkCore;
@@ -12,19 +17,10 @@ public static class DbSeeder
     public static async Task InitializeAsync(HotelDbContext db, bool seedDemoData = true)
     {
         await db.Database.EnsureCreatedAsync();
-        await SchemaUpdater.AddMissingTablesAsync(db);
-        await LocalDataImporter.EnsureEmailSettingsAsync(db);
         // Journaux : on garde 30 jours.
         var limit = DateTime.Now.AddDays(-30);
         await db.Logs.Where(l => l.Timestamp < limit).ExecuteDeleteAsync();
-        if (await db.Users.AnyAsync())
-        {
-            await RoomImages.ReplacePlaceholdersAsync(db);
-            return;
-        }
-
-        // Base SQL Server neuve : on reprend les données de l'ancienne base SQLite si elle existe.
-        if (await SqliteImporter.TryImportAsync(db, DbConfig.LegacySqliteFile)) return;
+        if (await db.Users.AnyAsync()) return;   // base déjà remplie : rien à faire
 
         Log.Information("Initialisation de la base de données avec les données de démonstration");
         db.Users.AddRange(
@@ -48,22 +44,11 @@ public static class DbSeeder
             new RoomType { Name = "Suite Royale", Capacity = 4, BasePrice = 3200, SizeM2 = 80, Amenities = "Wi-Fi, 2 TV, Salon, Jacuzzi, Terrasse, Service majordome",
                 Description = "Notre suite la plus prestigieuse, avec terrasse panoramique et jacuzzi." },
         };
-        var colors = new (byte, byte, byte, byte, byte, byte)[]
-        {
-            (93, 140, 174, 230, 240, 250), (31, 58, 95, 196, 160, 98), (46, 125, 50, 200, 230, 201),
-            (123, 31, 162, 240, 200, 250), (191, 144, 0, 60, 40, 10)
-        };
         for (var i = 0; i < types.Length; i++)
         {
-            var c = colors[i];
-            types[i].Images.Add(RoomImages.For(types[i].Name, 0) is { } main
-                ? new RoomTypeImage { FileName = "chambre.jpg", ContentType = "image/jpeg", IsMain = true, Data = main }
-                : new RoomTypeImage { FileName = "photo1.png", ContentType = "image/png", IsMain = true,
-                    Data = PlaceholderImage(640, 400, c.Item1, c.Item2, c.Item3, c.Item4, c.Item5, c.Item6) });
-            types[i].Images.Add(RoomImages.For(types[i].Name, 1) is { } second
-                ? new RoomTypeImage { FileName = "vue-2.jpg", ContentType = "image/jpeg", Data = second }
-                : new RoomTypeImage { FileName = "photo2.png", ContentType = "image/png",
-                    Data = PlaceholderImage(640, 400, c.Item4, c.Item5, c.Item6, c.Item1, c.Item2, c.Item3) });
+            // Deux photos par type : la chambre et la salle de bain (ou le salon).
+            types[i].Images.Add(new RoomTypeImage { FileName = "chambre.jpg", ContentType = "image/jpeg", IsMain = true, Data = RoomImages.For(types[i].Name, 0)! });
+            types[i].Images.Add(new RoomTypeImage { FileName = "vue-2.jpg", ContentType = "image/jpeg", Data = RoomImages.For(types[i].Name, 1)! });
             foreach (var y in new[] { year, year + 1 })
             {
                 types[i].SeasonalRates.Add(new SeasonalRate { Name = $"Haute saison été {y}", StartDate = new DateTime(y, 7, 1), EndDate = new DateTime(y, 8, 31), PricePerNight = types[i].BasePrice * 1.3m });
@@ -148,59 +133,4 @@ public static class DbSeeder
 
     private static string Strip(string s) => DataExchangeService.Normalize(s);
 
-    /// <summary>Génère une image PNG en dégradé (photo d'exemple) sans dépendance graphique.</summary>
-    public static byte[] PlaceholderImage(int w, int h, byte r1, byte g1, byte b1, byte r2, byte g2, byte b2)
-    {
-        var raw = new byte[h * (w * 3 + 1)];
-        for (var y = 0; y < h; y++)
-        {
-            var row = y * (w * 3 + 1);
-            raw[row] = 0;
-            for (var x = 0; x < w; x++)
-            {
-                var t = (x / (double)w + y / (double)h) / 2;
-                var stripe = ((x + y) / 40) % 2 == 0 ? 1.0 : 0.94;
-                raw[row + 1 + x * 3] = (byte)((r1 + (r2 - r1) * t) * stripe);
-                raw[row + 2 + x * 3] = (byte)((g1 + (g2 - g1) * t) * stripe);
-                raw[row + 3 + x * 3] = (byte)((b1 + (b2 - b1) * t) * stripe);
-            }
-        }
-        using var ms = new MemoryStream();
-        ms.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
-        var ihdr = new byte[13];
-        WriteBE(ihdr, 0, (uint)w); WriteBE(ihdr, 4, (uint)h);
-        ihdr[8] = 8; ihdr[9] = 2; // 8 bits, RGB
-        Chunk(ms, "IHDR", ihdr);
-        using (var z = new MemoryStream())
-        {
-            using (var zs = new ZLibStream(z, CompressionLevel.Optimal, true)) zs.Write(raw);
-            Chunk(ms, "IDAT", z.ToArray());
-        }
-        Chunk(ms, "IEND", Array.Empty<byte>());
-        return ms.ToArray();
-    }
-
-    private static void Chunk(Stream s, string type, byte[] data)
-    {
-        var len = new byte[4]; WriteBE(len, 0, (uint)data.Length); s.Write(len);
-        var td = System.Text.Encoding.ASCII.GetBytes(type).Concat(data).ToArray();
-        s.Write(td);
-        var crc = new byte[4]; WriteBE(crc, 0, Crc32(td)); s.Write(crc);
-    }
-
-    private static uint Crc32(byte[] data)
-    {
-        var crc = 0xFFFFFFFFu;
-        foreach (var b in data)
-        {
-            crc ^= b;
-            for (var k = 0; k < 8; k++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
-        }
-        return ~crc;
-    }
-
-    private static void WriteBE(byte[] b, int o, uint v)
-    {
-        b[o] = (byte)(v >> 24); b[o + 1] = (byte)(v >> 16); b[o + 2] = (byte)(v >> 8); b[o + 3] = (byte)v;
-    }
 }

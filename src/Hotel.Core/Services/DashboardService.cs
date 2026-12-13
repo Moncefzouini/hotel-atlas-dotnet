@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/DashboardService.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Calcule les chiffres du tableau de bord (occupation, chiffre d'affaires, graphiques).
+//  À retenir    : Tout est calculé en base avec des requêtes LINQ.
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Microsoft.EntityFrameworkCore;

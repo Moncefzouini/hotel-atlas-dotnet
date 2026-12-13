@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Web/Controllers/RoomsController.cs
+//  Responsable  : Othmane
+//  Rôle         : Recherche de chambres libres, fiche d'un type et envoi des photos.
+//  À retenir    : Index() = recherche ; Details() = fiche ; Image() = photo avec cache ETag.
+// ============================================================================================
 using Hotel.Core.Common;
 using Hotel.Core.Data;
 using Hotel.Core.Services;

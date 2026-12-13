@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/ViewModels/PagedListViewModel.cs
+//  Responsable  : Houssam
+//  Rôle         : Classe de base MVVM de toutes les listes : recherche, filtres, tri et pagination.
+//  À retenir    : Chaque liste hérite de cette classe et ne redéfinit que BuildQuery() (quelles lignes) et DefaultSort() (quel ordre).
+// ============================================================================================
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;

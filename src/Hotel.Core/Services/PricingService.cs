@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/PricingService.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Calcule le prix d'un séjour nuit par nuit.
+//  À retenir    : Pour chaque nuit : tarif saisonnier le plus précis, sinon prix de base du type.
+// ============================================================================================
 using Hotel.Core.Entities;
 
 namespace Hotel.Core.Services;

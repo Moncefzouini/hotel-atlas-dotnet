@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/RoomsView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Chambres : liste, statut, planning d'occupation, import/export.
+//  À retenir    : Le planning dessine une case par jour et par chambre.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;

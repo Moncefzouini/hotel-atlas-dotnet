@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/LogsView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Consultation des journaux (table Logs) filtrés par niveau et par application.
+//  À retenir    : Lecture seule.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;

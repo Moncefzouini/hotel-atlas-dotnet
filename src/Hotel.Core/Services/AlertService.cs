@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/AlertService.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Génère les alertes du back-office (arrivées, départs, impayés, chambres en maintenance...).
+//  À retenir    : Chaque alerte a une clé unique : relancer la génération ne crée pas de doublon.
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Microsoft.EntityFrameworkCore;

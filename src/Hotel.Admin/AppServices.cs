@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/AppServices.cs
+//  Responsable  : Houssam
+//  Rôle         : Services partagés du back-office : configuration, base, e-mails et utilisateur connecté.
+//  À retenir    : AppServices.CreateDb() ouvre la base ; AppServices.CurrentUser = l'employé connecté.
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Hotel.Core.Services;
@@ -9,7 +15,6 @@ namespace Hotel.Admin;
 public static class AppServices
 {
     public static IConfiguration Config { get; private set; } = null!;
-    public static DbProvider Provider { get; private set; } = DbProvider.SqlServer;
     public static string ConnectionString { get; private set; } = "";
     public static HotelInfo Hotel { get; private set; } = new();
     public static EmailQueue Emails { get; private set; } = null!;
@@ -24,11 +29,10 @@ public static class AppServices
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: true)
             .Build();
-        Provider = DbConfig.ParseProvider(Config["Database:Provider"]);
-        ConnectionString = DbConfig.ResolveConnectionString(Provider, Config.GetConnectionString("Hotel"));
+        ConnectionString = Config.GetConnectionString("Hotel") ?? DbConfig.DefaultConnection;
         Hotel = Config.GetSection("Hotel").Get<HotelInfo>() ?? new HotelInfo();
         Emails = new EmailQueue(CreateDb);
     }
 
-    public static HotelDbContext CreateDb() => new(DbConfig.BuildOptions(Provider, ConnectionString));
+    public static HotelDbContext CreateDb() => DbConfig.CreateContext(ConnectionString);
 }

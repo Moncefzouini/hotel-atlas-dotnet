@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Common/Paging.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Pagination et tri des listes, faits directement en SQL.
+//  À retenir    : ToPagedAsync(page, taille) = Count + Skip + Take ; OrderByPath("Client.LastName") trie par une colonne choisie à l'écran.
+// ============================================================================================
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +41,8 @@ public static class QueryableExtensions
     public static IQueryable<T> OrderByPath<T>(this IQueryable<T> query, string? path, bool descending)
     {
         if (string.IsNullOrWhiteSpace(path)) return query;
+        // On construit par programme l'équivalent de : query.OrderBy(x => x.Client.LastName)
+        // (le nom de la colonne n'est connu qu'au clic de l'utilisateur sur l'en-tête de la grille).
         var param = Expression.Parameter(typeof(T), "x");
         Expression body = param;
         foreach (var member in path.Split('.'))

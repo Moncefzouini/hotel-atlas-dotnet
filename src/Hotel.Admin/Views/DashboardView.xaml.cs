@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/DashboardView.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Tableau de bord : indicateurs et graphiques à barres.
+//  À retenir    : Les données viennent de DashboardService.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;

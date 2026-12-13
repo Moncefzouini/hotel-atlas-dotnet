@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Helpers/FormWindow.cs
+//  Responsable  : Houssam
+//  Rôle         : Fenêtre de formulaire générique : on décrit les champs, elle construit l'écran.
+//  À retenir    : Utilisée pour ajouter/modifier clients, chambres, types, employés... sans écrire un XAML par formulaire.
+// ============================================================================================
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using System.Windows;

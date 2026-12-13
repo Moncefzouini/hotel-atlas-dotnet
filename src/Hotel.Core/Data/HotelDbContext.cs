@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Data/HotelDbContext.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Le DbContext EF Core : liste des tables (DbSet), index uniques et relations.
+//  À retenir    : db.Reservations, db.Clients... = les tables ; OnModelCreating = contraintes de la base.
+// ============================================================================================
 using Hotel.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;

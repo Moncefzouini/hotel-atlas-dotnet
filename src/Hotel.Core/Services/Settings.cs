@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/Settings.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Informations de l'hôtel lues dans appsettings.json (nom, adresse, devise...).
+//  À retenir    : Utilisées dans les e-mails, le PDF et l'en-tête du site.
+// ============================================================================================
 namespace Hotel.Core.Services;
 
 /// <summary>Coordonnées de l'hôtel (en-tête des bons PDF et des e-mails).</summary>

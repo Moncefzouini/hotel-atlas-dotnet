@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/QrCodeService.cs
+//  Responsable  : Reda
+//  Rôle         : Génère le QR code (image PNG) d'une réservation avec QRCoder.
+//  À retenir    : Le QR contient le résumé de la réservation et le lien /Reservations/Verify/{référence}.
+// ============================================================================================
 using System.Globalization;
 using Hotel.Core.Entities;
 using QRCoder;

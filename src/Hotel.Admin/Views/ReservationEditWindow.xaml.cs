@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Views/ReservationEditWindow.xaml.cs
+//  Responsable  : Houssam
+//  Rôle         : Fenêtre de création/modification d'une réservation avec calcul du prix en direct.
+//  À retenir    : Ne propose que les chambres libres sur la période choisie.
+// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;

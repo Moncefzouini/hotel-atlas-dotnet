@@ -1,6 +1,9 @@
-using Hotel.Core.Entities;
-using Microsoft.EntityFrameworkCore;
-using Serilog;
+// ============================================================================================
+//  Fichier      : Hotel.Core/Data/RoomImages.cs
+//  Responsable  : Moncef Zouini
+//  Rôle         : Photos réelles des chambres, embarquées dans la DLL (Resources/Rooms).
+//  À retenir    : RoomImages.For("Suite Royale", 0) renvoie les octets de la photo principale.
+// ============================================================================================
 
 namespace Hotel.Core.Data;
 
@@ -31,29 +34,4 @@ public static class RoomImages
         return ms.ToArray();
     }
 
-    /// <summary>
-    /// Met à jour les images de démonstration (anciens dégradés photo1/photo2.png, puis illustrations
-    /// chambre.jpg / vue-2.jpg) avec les photos embarquées. Les photos ajoutées dans le back-office ne sont pas touchées.
-    /// </summary>
-    public static async Task ReplacePlaceholdersAsync(HotelDbContext db)
-    {
-        var demoNames = new[] { "photo1.png", "photo2.png", "chambre.jpg", "vue-2.jpg" };
-        var demo = await db.RoomTypeImages.Include(i => i.RoomType)
-            .Where(i => demoNames.Contains(i.FileName))
-            .ToListAsync();
-        var replaced = 0;
-        foreach (var img in demo)
-        {
-            var first = img.FileName is "photo1.png" or "chambre.jpg";
-            var data = For(img.RoomType!.Name, first ? 0 : 1);
-            if (data == null || data.AsSpan().SequenceEqual(img.Data)) continue;
-            img.Data = data;
-            img.ContentType = "image/jpeg";
-            img.FileName = first ? "chambre.jpg" : "vue-2.jpg";
-            replaced++;
-        }
-        if (replaced == 0) return;
-        await db.SaveChangesAsync();
-        Log.Information("{Count} image(s) de démonstration remplacée(s) par les photos des chambres", replaced);
-    }
 }

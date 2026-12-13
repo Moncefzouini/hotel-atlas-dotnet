@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Logging/LogConfig.cs
+//  Responsable  : Reda
+//  Rôle         : Configure Serilog pour écrire les journaux dans la table Logs de SQL Server.
+//  À retenir    : Log.Information(...) / Log.Error(ex, ...) partout ; consultables dans l'écran « Journaux ».
+// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Serilog;

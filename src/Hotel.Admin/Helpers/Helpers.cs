@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Admin/Helpers/Helpers.cs
+//  Responsable  : Houssam
+//  Rôle         : Petits outils du back-office : boîtes de dialogue, export, tri des grilles, couleurs des statuts, PDF.
+//  À retenir    : Dialogs.Confirm / Dialogs.Error pour parler à l'utilisateur ; StatusBrushConverter colore les badges.
+// ============================================================================================
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;

@@ -1,3 +1,9 @@
+// ============================================================================================
+//  Fichier      : Hotel.Core/Services/EmailService.cs
+//  Responsable  : Reda
+//  Rôle         : Envoi des e-mails : boîte d'envoi en base (pattern Outbox) + envoi MailKit en tâche de fond.
+//  À retenir    : EnqueueAsync() enregistre l'e-mail ; RunAsync() l'envoie ; 3 essais puis statut « Échec ».
+// ============================================================================================
 using System.Globalization;
 using System.Net.Sockets;
 using Hotel.Core.Data;
@@ -72,6 +78,7 @@ public class EmailQueue(Func<HotelDbContext> createDb)
     private readonly SemaphoreSlim _signal = new(0, 1);
     private bool _warnedIncomplete;
 
+    /// <summary>Étape 1 : on n'envoie pas tout de suite, on enregistre l'e-mail dans la table OutboxEmails.</summary>
     public async Task EnqueueAsync(EmailMessage message, CancellationToken ct = default)
     {
         try
@@ -108,6 +115,7 @@ public class EmailQueue(Func<HotelDbContext> createDb)
         Signal();
     }
 
+    /// <summary>Étape 2 : boucle de fond, lancée au démarrage du site et du back-office.</summary>
     public async Task RunAsync(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
@@ -126,10 +134,12 @@ public class EmailQueue(Func<HotelDbContext> createDb)
     {
         await using var db = createDb();
         var now = DateTime.Now;
+        // a) Les e-mails à envoyer maintenant (20 au maximum par passage).
         var due = await db.OutboxEmails.Where(m => m.Status == EmailStatus.EnAttente && m.NextAttemptAt <= now)
             .OrderBy(m => m.Id).Select(m => m.Id).Take(20).ToListAsync(ct);
         if (due.Count == 0) return 0;
 
+        // b) Sans paramètres SMTP complets, on attend (les e-mails restent « En attente »).
         var settings = await db.EmailSettings.AsNoTracking().FirstOrDefaultAsync(ct) ?? new EmailSettings();
         if (!settings.IsComplete)
         {
@@ -140,6 +150,7 @@ public class EmailQueue(Func<HotelDbContext> createDb)
         }
         _warnedIncomplete = false;
 
+        // c) Pour chaque e-mail : verrouiller, envoyer, puis noter le résultat.
         var sent = 0;
         foreach (var id in due)
         {
