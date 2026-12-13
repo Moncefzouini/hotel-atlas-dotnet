@@ -58,7 +58,7 @@ Ce fichier est ignoré par Git : le mot de passe n'est jamais publié. Sans lui,
 | Chapitre | Où |
 |---|---|
 | 4 – Héritage, polymorphisme | `Personne` → `Client`, `Employe` → `Receptionniste`, `Manager` → `Administrateur` (`sealed`) ; `PeutGererEmployes`, `Description()` (`virtual` / `override`) |
-| 5 – Classes abstraites | `Personne`, `Employe`, `DepotBase<T>` (membres `abstract` : `Role`, `NomTable`, `Lire`…) |
+| 5 – Classes abstraites | `Personne`, `Employe`, `DepotBase<T>` (membres `abstract` : `Description()`, `Role`, `NomTable`, `Convertir`…) |
 | 6 – Interfaces | `IValidable`, `IExportable`, `IDepot<T>` |
 | 8 – ADO.NET | `Hotel.Core/Donnees` : requêtes paramétrées, mode connecté (`SqlDataReader`) et déconnecté (`SqlDataAdapter` + `DataTable`) |
 | 9 – WPF | `Hotel.Admin` : `Grid`, `StackPanel`, `DockPanel`, `DataGrid`, événements `Click`, `Binding Mode=TwoWay` |
