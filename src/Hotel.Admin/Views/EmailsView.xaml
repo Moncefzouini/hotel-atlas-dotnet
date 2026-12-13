@@ -1,0 +1,49 @@
+<UserControl x:Class="Hotel.Admin.Views.EmailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Hotel.Admin.Views">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="E-mails" Style="{StaticResource PageTitle}"/>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Surface}" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="⚙ Paramètres SMTP" Style="{StaticResource Primary}" Click="Settings_Click"/>
+                    <Button Content="Envoyer un e-mail de test" Click="Test_Click"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Envoi des e-mails" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding SmtpSummary}" TextWrapping="Wrap" Foreground="#4B5563"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBox Style="{StaticResource SearchBox}" Tag="Rechercher" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="Rechercher"/>
+            <ComboBox Style="{StaticResource Filter}" ItemsSource="{Binding Statuses}" SelectedItem="{Binding StatusFilter}" Width="120" Margin="0,0,8,0"/>
+            <Button Content="↻ Actualiser" Click="Refresh_Click"/>
+            <Button Content="Renvoyer" Click="Retry_Click"/>
+            <Button Content="Renvoyer tous les échecs" Click="RetryAll_Click"/>
+            <Button Content="Voir l'erreur" Click="Error_Click"/>
+        </WrapPanel>
+        <v:PagerBar DockPanel.Dock="Bottom"/>
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" MouseDoubleClick="Error_Click">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Statut" SortMemberPath="Status" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding Status, Converter={StaticResource StatusBrush}}" Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding Status, Converter={StaticResource Label}}" Foreground="White" FontSize="12"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Destinataire" Binding="{Binding To}" SortMemberPath="To" Width="200"/>
+                <DataGridTextColumn Header="Objet" Binding="{Binding Subject}" SortMemberPath="Subject" Width="*"/>
+                <DataGridTextColumn Header="Pièce jointe" Binding="{Binding AttachmentName}" Width="130"/>
+                <DataGridTextColumn Header="Essais" Binding="{Binding Attempts}" SortMemberPath="Attempts" Width="55"/>
+                <DataGridTextColumn Header="Créé le" Binding="{Binding CreatedAt, StringFormat=g}" SortMemberPath="CreatedAt" Width="125"/>
+                <DataGridTextColumn Header="Envoyé le" Binding="{Binding SentAt, StringFormat=g}" SortMemberPath="SentAt" Width="125"/>
+                <DataGridTextColumn Header="Dernière erreur" Binding="{Binding LastError}" Width="220"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

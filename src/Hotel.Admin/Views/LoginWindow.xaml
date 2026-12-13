@@ -1,0 +1,57 @@
+<Window x:Class="Hotel.Admin.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Connexion — Back-office" Width="820" Height="500"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Background="White">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="6*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Panneau de marque -->
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1F3A5F" Offset="0"/>
+                    <GradientStop Color="#2D5281" Offset="0.65"/>
+                    <GradientStop Color="#8C7448" Offset="1.2"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <DockPanel Margin="34,40">
+                <StackPanel DockPanel.Dock="Top">
+                    <Border Width="54" Height="54" CornerRadius="27" Background="#33FFFFFF" HorizontalAlignment="Left">
+                        <TextBlock Text="🏨" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock x:Name="HotelName" Text="Hôtel" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,18,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Back-office de gestion" Foreground="{StaticResource Gold}" FontSize="15"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                    <TextBlock Foreground="#D6DEEA" Margin="0,4" Text="✓  Réservations et disponibilités en temps réel"/>
+                    <TextBlock Foreground="#D6DEEA" Margin="0,4" Text="✓  Paiements, bons PDF et QR codes"/>
+                    <TextBlock Foreground="#D6DEEA" Margin="0,4" Text="✓  Alertes et tableau de bord"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Formulaire -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="56,0">
+            <TextBlock Text="Connexion" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Brand}"/>
+            <TextBlock Text="Identifiez-vous pour accéder au back-office." Foreground="{StaticResource Muted}" Margin="0,4,0,24"/>
+
+            <TextBlock Text="Nom d'utilisateur" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBox x:Name="UsernameBox" Height="38" FontSize="14"/>
+            <TextBlock Text="Mot de passe" FontWeight="SemiBold" Margin="0,16,0,6"/>
+            <PasswordBox x:Name="PasswordBox" Height="38" FontSize="14" VerticalContentAlignment="Center"/>
+
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Danger}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+            <Button x:Name="LoginButton" Content="Se connecter" Style="{StaticResource Primary}" IsDefault="True"
+                    Height="42" FontSize="14" Margin="0,12,0,0" Click="Login_Click"/>
+
+            <Border Background="#F4F6F9" CornerRadius="6" Padding="12,8" Margin="0,22,0,0">
+                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
+                           Text="Démo : admin / Admin@123 · manager / Manager@123 · reception / Recep@123"/>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

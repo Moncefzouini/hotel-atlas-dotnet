@@ -1,0 +1,65 @@
+<Window x:Class="Hotel.Admin.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Back-office — Réservations" Width="1360" Height="820" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="{StaticResource Surface}">
+    <DockPanel>
+        <Border DockPanel.Dock="Left" Width="230" Background="{StaticResource Brand}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,20,18">
+                    <TextBlock x:Name="HotelName" Foreground="White" FontSize="19" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock Text="Back-office" Foreground="{StaticResource Gold}"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="20,10,20,18">
+                    <TextBlock x:Name="UserName" Foreground="White" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="UserRole" Foreground="#AFC0D6" FontSize="12"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Mot de passe" Click="ChangePassword_Click" Padding="8,4" FontSize="12"/>
+                        <Button Content="Déconnexion" Click="Logout_Click" Padding="8,4" FontSize="12" Margin="0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel x:Name="Nav">
+                    <RadioButton Style="{StaticResource NavButton}" Tag="dashboard" Content="📊  Tableau de bord" Checked="Nav_Checked" IsChecked="True"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="reservations" Content="📅  Réservations" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="rooms" Content="🛏  Chambres &amp; disponibilité" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="types" Content="🏷  Types, images &amp; tarifs" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="clients" Content="👥  Clients" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="payments" Content="💳  Paiements" Checked="Nav_Checked"/>
+                    <RadioButton Style="{StaticResource NavButton}" Tag="alerts" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔔  Alertes"/>
+                            <Border x:Name="AlertBadge" Background="{StaticResource Gold}" CornerRadius="9" Padding="7,0" Margin="8,0,0,0" Visibility="Collapsed">
+                                <TextBlock x:Name="AlertCount" Foreground="Black" FontSize="12" FontWeight="Bold"/>
+                            </Border>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="UsersNav" Style="{StaticResource NavButton}" Tag="users" Content="🧑‍💼  Employés" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="EmailsNav" Style="{StaticResource NavButton}" Tag="emails" Content="✉  E-mails" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="LogsNav" Style="{StaticResource NavButton}" Tag="logs" Content="📜  Journaux" Checked="Nav_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid>
+            <DockPanel>
+                <Border x:Name="SmtpBanner" DockPanel.Dock="Top" Visibility="Collapsed" Background="#FFF4E5" BorderBrush="#E89A1C" BorderThickness="0,0,0,2" Padding="22,10">
+                    <DockPanel>
+                        <Button x:Name="SmtpBannerButton" DockPanel.Dock="Right" Content="Configurer l'envoi" Style="{StaticResource Primary}" Click="SmtpBanner_Click"/>
+                        <TextBlock x:Name="SmtpBannerText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#7A4B00" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Border>
+                <ContentControl x:Name="Host" Margin="22,18,22,16"/>
+            </DockPanel>
+            <!-- Notification (toast) -->
+            <Border x:Name="Toast" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,64"
+                    Background="#1F2937" CornerRadius="8" Padding="16,12" MaxWidth="460" Opacity="0" IsHitTestVisible="False">
+                <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.25"/></Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource Success}" Margin="0,0,10,0" VerticalAlignment="Top">
+                        <TextBlock Text="✓" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock x:Name="ToastText" Foreground="White" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="400"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,35 @@
+<UserControl x:Class="Hotel.Admin.Views.AlertsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Hotel.Admin.Views">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Alertes" Style="{StaticResource PageTitle}"/>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBox Style="{StaticResource SearchBox}" Tag="Rechercher" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="0,0,8,0" ToolTip="Rechercher"/>
+            <ComboBox Style="{StaticResource Filter}" ItemsSource="{Binding Severities}" SelectedItem="{Binding SeverityFilter}" Width="110" Margin="0,0,8,0"/>
+            <CheckBox Content="Non lues uniquement" IsChecked="{Binding UnreadOnly}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+            <Button Content="↻ Analyser maintenant" Style="{StaticResource Primary}" Click="Generate_Click"/>
+            <Button Content="Marquer comme lue" Click="MarkRead_Click"/>
+            <Button Content="Tout marquer comme lu" Click="MarkAllRead_Click"/>
+            <Button Content="Ouvrir le bon PDF" Click="OpenReservation_Click"/>
+        </WrapPanel>
+        <v:PagerBar DockPanel.Dock="Bottom"/>
+        <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" MouseDoubleClick="MarkRead_Click">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Niveau" SortMemberPath="Severity" Width="95">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding Severity, Converter={StaticResource StatusBrush}}" Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding Severity, Converter={StaticResource Label}}" Foreground="White" FontSize="12"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Catégorie" Binding="{Binding Category}" SortMemberPath="Category" Width="130"/>
+                <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*"/>
+                <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat=g}" SortMemberPath="CreatedAt" Width="130"/>
+                <DataGridCheckBoxColumn Header="Lue" Binding="{Binding IsRead}" Width="50"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

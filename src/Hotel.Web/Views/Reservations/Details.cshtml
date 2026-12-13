@@ -1,0 +1,96 @@
+@model Hotel.Core.Entities.Reservation
+@using Hotel.Core.Entities
+@inject Hotel.Core.Services.HotelInfo Hotel
+@{ ViewData["Title"] = Model.Reference; }
+<div class="container mt-4">
+    <a asp-action="Index" class="small">&larr; Mes réservations</a>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div class="card shadow-soft"><div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="h4 text-brand mb-0">Réservation @Model.Reference</h1>
+                        <small class="text-muted">Créée le @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                    <span class="badge fs-6 status-@Model.Status">@Model.Status.Label()</span>
+                </div>
+                @if (Model.Status != ReservationStatus.Annulee)
+                {
+                    var order = new[] { ReservationStatus.EnAttente, ReservationStatus.Confirmee, ReservationStatus.Arrivee, ReservationStatus.Partie };
+                    var reached = Array.IndexOf(order, Model.Status);
+                    <div class="timeline">
+                        @for (var i = 0; i < order.Length; i++)
+                        {
+                            <div class="t-step @(i <= reached ? "reached" : "")"><div class="t-dot">@(i <= reached ? "✓" : (i + 1).ToString())</div>@order[i].Label()</div>
+                        }
+                    </div>
+                }
+                <hr />
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Chambre</dt><dd class="col-sm-8">@Model.Room?.RoomType?.Name – n° @Model.Room?.Number (étage @Model.Room?.Floor)</dd>
+                    <dt class="col-sm-4">Arrivée</dt><dd class="col-sm-8">@Model.CheckIn.ToString("dddd dd MMMM yyyy")</dd>
+                    <dt class="col-sm-4">Départ</dt><dd class="col-sm-8">@Model.CheckOut.ToString("dddd dd MMMM yyyy")</dd>
+                    <dt class="col-sm-4">Nuits</dt><dd class="col-sm-8">@Model.Nights</dd>
+                    <dt class="col-sm-4">Occupants</dt><dd class="col-sm-8">@Model.Adults adulte(s), @Model.Children enfant(s)</dd>
+                    <dt class="col-sm-4">Montant total</dt><dd class="col-sm-8 fw-bold">@Model.TotalAmount.ToString("N2") @Hotel.Currency</dd>
+                    <dt class="col-sm-4">Déjà payé</dt><dd class="col-sm-8">@Model.PaidAmount.ToString("N2") @Hotel.Currency</dd>
+                    <dt class="col-sm-4">Reste à payer</dt><dd class="col-sm-8">@Model.Balance.ToString("N2") @Hotel.Currency</dd>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <dt class="col-sm-4">Demandes</dt><dd class="col-sm-8">@Model.Notes</dd>
+                    }
+                </dl>
+                @if (Model.Payments.Count > 0)
+                {
+                    <h2 class="h6 mt-4">Paiements</h2>
+                    <ul class="small">
+                        @foreach (var p in Model.Payments.OrderBy(p => p.PaidAt))
+                        {
+                            <li>@p.PaidAt.ToString("dd/MM/yyyy HH:mm") – @p.Method.Label() – @p.Amount.ToString("N2") @Hotel.Currency</li>
+                        }
+                    </ul>
+                }
+            </div></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-soft text-center"><div class="card-body p-4">
+                <img src="@Url.Action("Qr", new { id = Model.Id })" alt="QR code" class="img-fluid mb-2" style="max-width:220px" />
+                <p class="small text-muted">Présentez ce QR code à la réception.</p>
+                <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-brand w-100 mb-2">Télécharger le bon PDF</a>
+                @if (Model.Status is ReservationStatus.EnAttente or ReservationStatus.Confirmee)
+                {
+                    <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#cancelModal">Annuler la réservation</button>
+                    <small class="text-muted d-block mt-2">Annulation gratuite jusqu'à 48 h avant l'arrivée.</small>
+                }
+            </div></div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Status is ReservationStatus.EnAttente or ReservationStatus.Confirmee)
+{
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="modal-title h5 text-danger" id="cancelModalTitle">Annuler la réservation ?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Vous êtes sur le point d'annuler la réservation <strong>@Model.Reference</strong> :</p>
+                    <ul class="small text-muted mb-2">
+                        <li>@Model.Room?.RoomType?.Name, du @Model.CheckIn.ToString("dd/MM/yyyy") au @Model.CheckOut.ToString("dd/MM/yyyy")</li>
+                        <li>@Model.Nights nuit(s), @Model.TotalAmount.ToString("N2") @Hotel.Currency</li>
+                    </ul>
+                    <p class="mb-0 small">Cette action est définitive : la chambre sera libérée et vous recevrez un e-mail de confirmation de l'annulation.</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Garder ma réservation</button>
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="m-0">
+                        <button type="submit" class="btn btn-danger">Oui, annuler</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
