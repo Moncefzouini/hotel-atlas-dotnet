@@ -41,7 +41,7 @@ Les deux applications utilisent la base **SQL Server `HotelAtlas`** sur l'instan
 }
 ```
 
-Au premier lancement, la base est créée automatiquement puis remplie avec des données de démonstration (5 types de chambres avec images et tarifs saisonniers, 21 chambres, 13 clients, environ 700 réservations sur 5 mois, des paiements). Supprimer la base `HotelAtlas` dans SQL Server réinitialise la démo.
+Au premier lancement, la base est créée automatiquement puis remplie avec des données de démonstration (11 types de chambres avec photos réelles et tarifs saisonniers, 36 chambres, 13 clients, environ 700 réservations sur 5 mois, des paiements). Supprimer la base `HotelAtlas` dans SQL Server réinitialise la démo.
 
 ### Comptes de démonstration
 
