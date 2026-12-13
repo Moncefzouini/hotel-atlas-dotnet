@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/MainWindow.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Fenêtre principale : menu latéral, changement d'écran, badge des alertes et bandeau SMTP.
-//  À retenir    : Le menu affiche certains écrans seulement à l'administrateur.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -31,7 +25,6 @@ public partial class MainWindow : Window
         EmailsNav.Visibility = UsersNav.Visibility;
         LogsNav.Visibility = UsersNav.Visibility;
         Title = $"{AppServices.Hotel.Name} — Back-office";
-        // Le premier élément du menu est coché pendant InitializeComponent (Host pas encore créé).
         Host.Content = new DashboardView();
 
         _alertTimer.Tick += async (_, _) => await RefreshAlertsAsync();
@@ -43,7 +36,6 @@ public partial class MainWindow : Window
         Closed += (_, _) => _alertTimer.Stop();
     }
 
-    /// <summary>Génère les nouvelles alertes et met à jour le badge du menu.</summary>
     public async Task RefreshAlertsAsync()
     {
         try
@@ -59,7 +51,6 @@ public partial class MainWindow : Window
         catch (Exception ex) { Log.Error(ex, "Rafraîchissement des alertes"); }
     }
 
-    /// <summary>Bandeau visible tant que des e-mails attendent faute de paramètres SMTP complets.</summary>
     public async Task RefreshSmtpBannerAsync(Hotel.Core.Data.HotelDbContext? db = null)
     {
         try
@@ -85,7 +76,6 @@ public partial class MainWindow : Window
 
     private void SmtpBanner_Click(object sender, RoutedEventArgs e) => EmailsNav.IsChecked = true;
 
-    /// <summary>Affiche un message de confirmation pendant 3 secondes (fondu).</summary>
     public void ShowToast(string message)
     {
         ToastText.Text = message;

@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Services/PdfService.cs
-//  Responsable  : Reda
-//  Rôle         : Génère le bon de réservation PDF avec QuestPDF.
-//  À retenir    : Le PDF contient le client, la chambre, le détail du prix, les paiements et le QR code.
-// ============================================================================================
 using System.Globalization;
 using Hotel.Core.Entities;
 using QuestPDF.Fluent;
@@ -12,7 +6,6 @@ using QuestPDF.Infrastructure;
 
 namespace Hotel.Core.Services;
 
-/// <summary>Génération du bon de réservation PDF (avec QR code) via QuestPDF.</summary>
 public static class PdfService
 {
     private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
@@ -23,7 +16,6 @@ public static class PdfService
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    /// <param name="r">Réservation avec Client, Room.RoomType(.SeasonalRates) et Payments chargés.</param>
     public static byte[] GenerateVoucher(Reservation r, HotelInfo hotel)
     {
         var qr = QrCodeService.ForReservation(r, hotel);

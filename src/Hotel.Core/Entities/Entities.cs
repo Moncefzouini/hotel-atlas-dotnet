@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Entities/Entities.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Les classes du modèle : chaque classe devient une table SQL Server (approche code-first).
-//  À retenir    : Reservation est au centre : un Client + une Room + des dates + un statut + des Payments.
-// ============================================================================================
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -16,7 +10,6 @@ public enum PaymentMethod { Especes, Carte, Virement, EnLigne }
 public enum ReservationSource { Guichet, EnLigne }
 public enum AlertSeverity { Info, Attention, Critique }
 
-/// <summary>Employé / utilisateur du back-office.</summary>
 public class User
 {
     public int Id { get; set; }
@@ -31,7 +24,6 @@ public class User
     public DateTime? LastLoginAt { get; set; }
 }
 
-/// <summary>Client de l'hôtel. PasswordHash est renseigné s'il possède un compte front-office.</summary>
 public class Client
 {
     public int Id { get; set; }
@@ -78,7 +70,6 @@ public class RoomTypeImage
     public bool IsMain { get; set; }
 }
 
-/// <summary>Tarif saisonnier : remplace le prix de base pour les nuits comprises dans [StartDate, EndDate].</summary>
 public class SeasonalRate
 {
     public int Id { get; set; }
@@ -145,7 +136,6 @@ public class Payment
 public class Alert
 {
     public int Id { get; set; }
-    /// <summary>Clé unique pour éviter de générer deux fois la même alerte.</summary>
     [Required, MaxLength(100)] public string Key { get; set; } = "";
     [MaxLength(60)] public string Category { get; set; } = "";
     [Required, MaxLength(500)] public string Message { get; set; } = "";
@@ -158,7 +148,6 @@ public class Alert
 
 public enum EmailStatus { EnAttente, Envoye, Echec }
 
-/// <summary>Paramètres SMTP, communs au back-office et au site (une seule ligne, Id = 1).</summary>
 public class EmailSettings
 {
     [DatabaseGenerated(DatabaseGeneratedOption.None)] public int Id { get; set; } = 1;
@@ -170,14 +159,11 @@ public class EmailSettings
     [Required, MaxLength(150), EmailAddress] public string FromAddress { get; set; } = "no-reply@hotel-atlas.ma";
     [Required, MaxLength(100)] public string FromName { get; set; } = "Hôtel Atlas";
 
-    /// <summary>Mot de passe sans espaces (Google l'affiche par groupes de 4 lettres).</summary>
     [NotMapped] public string CleanPassword => (Password ?? "").Replace(" ", "");
-    /// <summary>Vrai si le serveur et, quand un identifiant est donné, le mot de passe sont renseignés.</summary>
     [NotMapped] public bool IsComplete => !string.IsNullOrWhiteSpace(Host)
                                           && (string.IsNullOrWhiteSpace(Username) || CleanPassword.Length > 0);
 }
 
-/// <summary>E-mail à envoyer (boîte d'envoi) : il reste en base jusqu'à son envoi, puis comme historique.</summary>
 public class OutboxEmail
 {
     public int Id { get; set; }
@@ -196,7 +182,6 @@ public class OutboxEmail
     public DateTime? SentAt { get; set; }
 }
 
-/// <summary>Ligne du journal applicatif (Serilog), écrite par les deux applications.</summary>
 public class LogEntry
 {
     public long Id { get; set; }

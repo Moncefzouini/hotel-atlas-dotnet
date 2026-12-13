@@ -1,26 +1,18 @@
-﻿// ============================================================================================
-//  Fichier      : Hotel.Core/Data/DbSeeder.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Au démarrage : crée la base si elle n'existe pas et la remplit avec des données de démonstration.
-//  À retenir    : 3 employés, 11 types, 36 chambres, 13 clients et des réservations passées/futures.
-// ============================================================================================
-using Hotel.Core.Entities;
+﻿using Hotel.Core.Entities;
 using Hotel.Core.Services;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace Hotel.Core.Data;
 
-/// <summary>Crée la base si besoin et insère un jeu de données de démonstration.</summary>
 public static class DbSeeder
 {
     public static async Task InitializeAsync(HotelDbContext db, bool seedDemoData = true)
     {
         await db.Database.EnsureCreatedAsync();
-        // Journaux : on garde 30 jours.
         var limit = DateTime.Now.AddDays(-30);
         await db.Logs.Where(l => l.Timestamp < limit).ExecuteDeleteAsync();
-        if (await db.Users.AnyAsync())           // base déjà remplie : on ajoute seulement les nouveaux types
+        if (await db.Users.AnyAsync())
         {
             await AddMissingRoomTypesAsync(db);
             return;
@@ -92,7 +84,6 @@ public static class DbSeeder
         db.Clients.AddRange(clients);
         await db.SaveChangesAsync();
 
-        // Réservations : passé, présent et futur, sans chevauchement par chambre.
         var rnd = new Random(42);
         var admin = await db.Users.FirstAsync();
         var reservations = new List<Reservation>();
@@ -131,7 +122,6 @@ public static class DbSeeder
             rooms.Count, clients.Count, reservations.Count);
     }
 
-    /// <summary>Types ajoutés pour offrir plus de choix : (type, étage, nombre de chambres).</summary>
     private static List<(RoomType Type, int Floor, int Count)> ExtraTypes() => new()
     {
         (NewType("Chambre Twin", 2, 650, 22, "Wi-Fi, TV, Climatisation, 2 lits simples, Bureau",
@@ -148,7 +138,6 @@ public static class DbSeeder
             "Chambre et salon séparés, pensée pour les séjours d'affaires."), 7, 2),
     };
 
-    /// <summary>Un type de chambre avec ses deux photos et ses tarifs saisonniers (été et fêtes).</summary>
     private static RoomType NewType(string name, int capacity, decimal price, int size, string amenities, string description)
     {
         var type = new RoomType { Name = name, Capacity = capacity, BasePrice = price, SizeM2 = size, Amenities = amenities, Description = description };
@@ -163,7 +152,6 @@ public static class DbSeeder
         return type;
     }
 
-    /// <summary>Base existante : ajoute les types de ExtraTypes() qui manquent, avec leurs chambres.</summary>
     private static async Task AddMissingRoomTypesAsync(HotelDbContext db)
     {
         var names = await db.RoomTypes.Select(t => t.Name).ToListAsync();
@@ -186,5 +174,4 @@ public static class DbSeeder
     }
 
     private static string Strip(string s) => DataExchangeService.Normalize(s);
-
 }

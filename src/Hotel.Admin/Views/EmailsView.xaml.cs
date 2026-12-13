@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/EmailsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Boîte d'envoi : suivi des e-mails, renvoi, paramètres SMTP et e-mail de test.
-//  À retenir    : Le mot de passe d'application Gmail est saisi ici et stocké en base.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
@@ -15,7 +9,6 @@ using Serilog;
 
 namespace Hotel.Admin.Views;
 
-/// <summary>Paramètres SMTP (en base) et boîte d'envoi partagée avec le site.</summary>
 public partial class EmailsView : UserControl
 {
     private readonly OutboxViewModel _vm = new();

@@ -93,7 +93,7 @@ Tout est stocké dans SQL Server : rien n'est écrit sur le disque local.
 
 ## Guide de lecture du code
 
-Chaque fichier C# commence par un en-tête **Fichier / Responsable / Rôle / À retenir**. Pour comprendre le projet, lire dans cet ordre :
+Pour comprendre le projet, lire dans cet ordre :
 
 1. `Hotel.Core/Entities/Entities.cs` : les tables (Client, Room, Reservation, Payment...).
 2. `Hotel.Core/Data/HotelDbContext.cs` : comment ces classes deviennent des tables SQL Server.

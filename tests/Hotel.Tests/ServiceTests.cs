@@ -1,10 +1,4 @@
-﻿// ============================================================================================
-//  Fichier      : tests/Hotel.Tests/ServiceTests.cs
-//  Responsable  : Reda
-//  Rôle         : Les 30 tests unitaires xUnit des règles métier, sur une base SQLite en mémoire.
-//  À retenir    : Chaque test : préparer les données (Arrange), agir (Act), vérifier (Assert). Lancer : dotnet test.
-// ============================================================================================
-using Hotel.Core.Data;
+﻿using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Hotel.Core.Services;
 using Microsoft.Data.Sqlite;
@@ -12,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Tests;
 
-/// <summary>Base SQLite en mémoire : mêmes contraintes que la vraie base.</summary>
 public sealed class TestDb : IDisposable
 {
     private readonly SqliteConnection _conn = new("Data Source=:memory:");
@@ -37,7 +30,6 @@ public sealed class TestDb : IDisposable
         Db.SaveChanges();
     }
 
-    /// <summary>Nouveau contexte sur la même base (comme une autre application).</summary>
     public HotelDbContext NewContext() => new(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(_conn).Options);
 
     public void Dispose() { Db.Dispose(); _conn.Dispose(); }
@@ -57,7 +49,6 @@ public class PricingTests
     {
         var t = new RoomType { BasePrice = 100 };
         t.SeasonalRates.Add(new SeasonalRate { Name = "Été", StartDate = new DateTime(2026, 7, 1), EndDate = new DateTime(2026, 7, 31), PricePerNight = 150 });
-        // nuits du 30/06 (standard), 01/07 et 02/07 (saison)
         var nights = PricingService.Breakdown(t, new DateTime(2026, 6, 30), new DateTime(2026, 7, 3));
         Assert.Equal(3, nights.Count);
         Assert.Equal(new[] { 100m, 150m, 150m }, nights.Select(n => n.Price));
@@ -256,7 +247,6 @@ public class OutboxTests
     public async Task Failed_send_is_retried_then_marked_as_failure()
     {
         using var t = new TestDb();
-        // Port fermé : la connexion échoue immédiatement.
         t.Db.EmailSettings.Add(new EmailSettings { Host = "127.0.0.1", Port = 1, UseSsl = false });
         t.Db.SaveChanges();
         var queue = new EmailQueue(t.NewContext);
@@ -293,14 +283,13 @@ public class RoomImageTests
             var data = RoomImages.For(type, i);
             Assert.NotNull(data);
             Assert.True(data!.Length > 10_000);
-            Assert.Equal(new byte[] { 0xFF, 0xD8 }, data[..2]);   // en-tête JPEG
+            Assert.Equal(new byte[] { 0xFF, 0xD8 }, data[..2]);
         }
     }
 
     [Fact]
     public async Task Seeder_fills_an_empty_database_with_photos()
     {
-        // Base vide (sans les données de TestDb) : le seeder doit tout créer lui-même.
         using var conn = new SqliteConnection("Data Source=:memory:");
         conn.Open();
         HotelDbContext NewDb() => new(new DbContextOptionsBuilder<HotelDbContext>().UseSqlite(conn).Options);
@@ -314,7 +303,6 @@ public class RoomImageTests
         Assert.All(db.RoomTypeImages.ToList(), i => Assert.Equal("image/jpeg", i.ContentType));
         Assert.True(db.Reservations.Any());
 
-        // Un second démarrage ne crée aucun doublon.
         await DbSeeder.InitializeAsync(NewDb());
         Assert.Equal(11, NewDb().RoomTypes.Count());
         Assert.Equal(36, NewDb().Rooms.Count());

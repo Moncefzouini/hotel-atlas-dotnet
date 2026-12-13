@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/ReservationEditWindow.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Fenêtre de création/modification d'une réservation avec calcul du prix en direct.
-//  À retenir    : Ne propose que les chambres libres sur la période choisie.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
@@ -98,7 +92,6 @@ public partial class ReservationEditWindow : Window
 
     private void Room_Changed(object sender, SelectionChangedEventArgs e) => UpdatePrice();
 
-    /// <summary>Recharge la liste des chambres libres selon les dates, le nombre de personnes et le type.</summary>
     private async Task RefreshRoomsAsync(int? keepRoomId)
     {
         ErrorText.Text = "";

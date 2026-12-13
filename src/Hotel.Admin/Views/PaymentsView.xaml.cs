@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/PaymentsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Paiements : encaissement, remboursement (montant négatif), total, export.
-//  À retenir    : Le reçu est envoyé par e-mail au client.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
@@ -27,7 +21,6 @@ public partial class PaymentsView : UserControl
         Loaded += async (_, _) => await _vm.LoadAsync();
     }
 
-    /// <summary>Formulaire d'encaissement. reservationId = null : choix de la réservation dans une liste.</summary>
     public static async Task<bool> AddPaymentAsync(int? reservationId)
     {
         var saved = false;

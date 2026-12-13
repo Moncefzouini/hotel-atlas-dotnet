@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Services/EmailService.cs
-//  Responsable  : Reda
-//  Rôle         : Envoi des e-mails : boîte d'envoi en base (pattern Outbox) + envoi MailKit en tâche de fond.
-//  À retenir    : EnqueueAsync() enregistre l'e-mail ; RunAsync() l'envoie ; 3 essais puis statut « Échec ».
-// ============================================================================================
 using System.Globalization;
 using System.Net.Sockets;
 using Hotel.Core.Data;
@@ -22,12 +16,10 @@ public record EmailAttachment(string FileName, byte[] Content, string MediaType 
 public record EmailMessage(string To, string ToName, string Subject, string HtmlBody,
     IReadOnlyList<EmailAttachment>? Attachments = null);
 
-/// <summary>Envoi SMTP (MailKit) avec les paramètres enregistrés en base (table EmailSettings).</summary>
 public static class EmailService
 {
     public static MimeMessage Build(EmailSettings s, OutboxEmail m)
     {
-        // Gmail, Outlook… n'acceptent comme expéditeur que le compte authentifié.
         var from = s.Username?.Contains('@') == true ? s.Username : s.FromAddress;
         var mime = new MimeMessage();
         mime.From.Add(new MailboxAddress(s.FromName, from));
@@ -52,7 +44,6 @@ public static class EmailService
         await client.DisconnectAsync(true, ct);
     }
 
-    /// <summary>Message d'erreur compréhensible pour l'écran du back-office.</summary>
     public static string Describe(Exception ex)
     {
         var text = ex.Message;
@@ -66,11 +57,6 @@ public static class EmailService
     }
 }
 
-/// <summary>
-/// Boîte d'envoi stockée dans SQL Server (table OutboxEmails) : l'appelant ne fait qu'enregistrer
-/// l'e-mail ; une tâche de fond l'envoie, réessaie 3 fois en cas d'échec et garde l'historique.
-/// Le site et le back-office partagent la même boîte : chaque e-mail est verrouillé avant l'envoi.
-/// </summary>
 public class EmailQueue(Func<HotelDbContext> createDb)
 {
     public const int MaxAttempts = 3;
@@ -78,7 +64,6 @@ public class EmailQueue(Func<HotelDbContext> createDb)
     private readonly SemaphoreSlim _signal = new(0, 1);
     private bool _warnedIncomplete;
 
-    /// <summary>Étape 1 : on n'envoie pas tout de suite, on enregistre l'e-mail dans la table OutboxEmails.</summary>
     public async Task EnqueueAsync(EmailMessage message, CancellationToken ct = default)
     {
         try
@@ -99,13 +84,11 @@ public class EmailQueue(Func<HotelDbContext> createDb)
         }
     }
 
-    /// <summary>Réveille la tâche d'envoi (nouvel e-mail, renvoi demandé, paramètres modifiés).</summary>
     public void Signal()
     {
         try { _signal.Release(); } catch (SemaphoreFullException) { }
     }
 
-    /// <summary>Remet un e-mail en attente pour un nouvel essai.</summary>
     public async Task RetryAsync(int id)
     {
         await using var db = createDb();
@@ -115,7 +98,6 @@ public class EmailQueue(Func<HotelDbContext> createDb)
         Signal();
     }
 
-    /// <summary>Étape 2 : boucle de fond, lancée au démarrage du site et du back-office.</summary>
     public async Task RunAsync(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
@@ -123,23 +105,19 @@ public class EmailQueue(Func<HotelDbContext> createDb)
             try { await ProcessDueAsync(ct); }
             catch (OperationCanceledException) { return; }
             catch (Exception ex) { Log.Error(ex, "Boîte d'envoi : erreur pendant le traitement"); }
-            // Réveil immédiat si un e-mail est ajouté ici, sinon toutes les 15 s (e-mails ajoutés par l'autre application).
             try { await _signal.WaitAsync(TimeSpan.FromSeconds(15), ct); }
             catch (OperationCanceledException) { return; }
         }
     }
 
-    /// <summary>Envoie les e-mails en attente dont l'heure est venue ; renvoie le nombre d'e-mails envoyés.</summary>
     public async Task<int> ProcessDueAsync(CancellationToken ct = default)
     {
         await using var db = createDb();
         var now = DateTime.Now;
-        // a) Les e-mails à envoyer maintenant (20 au maximum par passage).
         var due = await db.OutboxEmails.Where(m => m.Status == EmailStatus.EnAttente && m.NextAttemptAt <= now)
             .OrderBy(m => m.Id).Select(m => m.Id).Take(20).ToListAsync(ct);
         if (due.Count == 0) return 0;
 
-        // b) Sans paramètres SMTP complets, on attend (les e-mails restent « En attente »).
         var settings = await db.EmailSettings.AsNoTracking().FirstOrDefaultAsync(ct) ?? new EmailSettings();
         if (!settings.IsComplete)
         {
@@ -150,11 +128,9 @@ public class EmailQueue(Func<HotelDbContext> createDb)
         }
         _warnedIncomplete = false;
 
-        // c) Pour chaque e-mail : verrouiller, envoyer, puis noter le résultat.
         var sent = 0;
         foreach (var id in due)
         {
-            // Verrou de 2 minutes : le site et le back-office n'envoient jamais le même e-mail.
             var lease = DateTime.Now.AddMinutes(2);
             var claimed = await db.OutboxEmails
                 .Where(m => m.Id == id && m.Status == EmailStatus.EnAttente && m.NextAttemptAt <= now)
@@ -194,7 +170,6 @@ public class EmailQueue(Func<HotelDbContext> createDb)
     }
 }
 
-/// <summary>Modèles HTML des e-mails envoyés aux clients.</summary>
 public static class EmailTemplates
 {
     private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");

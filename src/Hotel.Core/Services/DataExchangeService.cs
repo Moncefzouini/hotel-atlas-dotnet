@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Services/DataExchangeService.cs
-//  Responsable  : Reda
-//  Rôle         : Import et export Excel (ClosedXML) et CSV (CsvHelper).
-//  À retenir    : Export = liste -> fichier ; import = fichier -> base, avec un rapport des lignes rejetées.
-// ============================================================================================
 using System.Globalization;
 using ClosedXML.Excel;
 using CsvHelper;
@@ -15,7 +9,6 @@ using Serilog;
 
 namespace Hotel.Core.Services;
 
-/// <summary>Colonne d'export : en-tête + fonction de lecture de la valeur.</summary>
 public record ExportColumn<T>(string Header, Func<T, object?> Value);
 
 public record ImportReport(int Created, int Updated, int Skipped, List<string> Errors)
@@ -25,12 +18,9 @@ public record ImportReport(int Created, int Updated, int Skipped, List<string> E
         (Errors.Count > 0 ? $"\n\nErreurs :\n- {string.Join("\n- ", Errors.Take(15))}" : "");
 }
 
-/// <summary>Import / export de données au format Excel (.xlsx) et CSV.</summary>
 public static class DataExchangeService
 {
     private static readonly ILogger Log = Serilog.Log.ForContext(typeof(DataExchangeService));
-
-    // ---------- EXPORT ----------
 
     public static void Export<T>(string path, IEnumerable<T> rows, IReadOnlyList<ExportColumn<T>> columns, string sheetName = "Données")
     {
@@ -105,9 +95,6 @@ public static class DataExchangeService
         }
     }
 
-    // ---------- IMPORT ----------
-
-    /// <summary>Lit un fichier .xlsx ou .csv et renvoie les lignes sous forme de dictionnaires (en-tête → valeur).</summary>
     public static List<Dictionary<string, string>> ReadRows(string path)
     {
         var rows = new List<Dictionary<string, string>>();
@@ -146,7 +133,6 @@ public static class DataExchangeService
         return rows;
     }
 
-    /// <summary>Normalise un en-tête : minuscules, sans accents ni espaces ("Prénom" → "prenom").</summary>
     public static string Normalize(string header)
     {
         var formD = header.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
@@ -161,7 +147,6 @@ public static class DataExchangeService
         return null;
     }
 
-    /// <summary>Import des clients (clé : e-mail). Colonnes reconnues : Prénom, Nom, Email, Téléphone, Adresse, Ville, Nationalité, CIN/Passeport.</summary>
     public static async Task<ImportReport> ImportClientsAsync(HotelDbContext db, string path)
     {
         var rows = ReadRows(path);
@@ -193,7 +178,6 @@ public static class DataExchangeService
         return new ImportReport(created, updated, skipped, errors);
     }
 
-    /// <summary>Import des chambres (clé : numéro). Colonnes : Numéro, Étage, Type, Statut, Notes.</summary>
     public static async Task<ImportReport> ImportRoomsAsync(HotelDbContext db, string path)
     {
         var rows = ReadRows(path);

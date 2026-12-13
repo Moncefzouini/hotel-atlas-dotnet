@@ -49,7 +49,6 @@
                 </Border>
                 <ContentControl x:Name="Host" Margin="22,18,22,16"/>
             </DockPanel>
-            <!-- Notification (toast) -->
             <Border x:Name="Toast" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,64"
                     Background="#1F2937" CornerRadius="8" Padding="16,12" MaxWidth="460" Opacity="0" IsHitTestVisible="False">
                 <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.25"/></Border.Effect>

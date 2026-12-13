@@ -3,7 +3,6 @@ html { font-size: 15px; scroll-behavior: smooth; }
 body { background: var(--surface); color: #1f2937; }
 h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 
-/* Couleurs utilitaires */
 .bg-brand { background: var(--brand); }
 .text-brand { color: var(--brand); }
 .text-gold { color: var(--gold); }
@@ -12,7 +11,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .btn-gold { background: var(--gold); color: #1b1b1b; font-weight: 600; border: 0; }
 .btn-gold:hover, .btn-gold:focus { background: #b08c4f; color: #000; }
 
-/* Barre de navigation */
 .navbar { backdrop-filter: blur(6px); }
 .navbar .nav-link { color: rgba(255,255,255,.8); border-radius: .4rem; padding: .4rem .8rem !important; }
 .navbar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
@@ -20,7 +18,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .brand-logo { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
               background: var(--gold); color: var(--brand); font-weight: 800; margin-right: .5rem; }
 
-/* Accueil */
 .hero { position: relative; color: #fff; padding: 6rem 0 8rem; overflow: hidden;
         background:
           radial-gradient(circle at 85% 20%, rgba(196,160,98,.35), transparent 40%),
@@ -43,7 +40,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .step-num { width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700;
             display: grid; place-items: center; margin: 0 auto .75rem; }
 
-/* Cartes chambres */
 .room-card { border: 0; border-radius: 1rem; overflow: hidden; transition: transform .18s, box-shadow .18s; }
 .room-card:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.75rem rgba(15,23,42,.14) !important; }
 .room-card .img-wrap { position: relative; }
@@ -55,7 +51,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
         font-size: .78rem; margin: 0 .25rem .3rem 0; }
 .price { color: var(--brand); font-weight: 700; font-size: 1.3rem; }
 
-/* Formulaires et cartes */
 .card { border-radius: .9rem; border: 0; }
 .shadow-soft { box-shadow: 0 .25rem 1.25rem rgba(15,23,42,.07); }
 .form-label { font-weight: 600; font-size: .9rem; }
@@ -64,7 +59,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .auth-card { max-width: 460px; }
 .auth-side { background: linear-gradient(150deg, var(--brand), var(--brand-2)); color: #fff; }
 
-/* Étapes de réservation */
 .stepper { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
 .stepper .step { flex: 1; display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: .7rem;
                  background: #fff; color: var(--muted); font-weight: 500; box-shadow: 0 .15rem .6rem rgba(15,23,42,.05); }
@@ -73,7 +67,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .stepper .step.active span { background: var(--gold); color: #1b1b1b; }
 .stepper .step.done span { background: #198754; color: #fff; }
 
-/* Statuts */
 .badge { font-weight: 600; letter-spacing: .01em; }
 .status-EnAttente { background: #f0ad4e !important; }
 .status-Confirmee { background: #0d6efd !important; }
@@ -81,7 +74,6 @@ h1, h2, h3, .navbar-brand { letter-spacing: -.01em; }
 .status-Partie { background: #6c757d !important; }
 .status-Annulee { background: #dc3545 !important; }
 
-/* Suivi du statut d'une réservation */
 .timeline { display: flex; justify-content: space-between; position: relative; margin: 1.25rem 0 .5rem; }
 .timeline::before { content: ""; position: absolute; top: 14px; left: 8%; right: 8%; height: 3px; background: #e5e7eb; }
 .timeline .t-step { position: relative; text-align: center; flex: 1; font-size: .8rem; color: var(--muted); }

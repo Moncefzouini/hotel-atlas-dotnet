@@ -1,5 +1,4 @@
-﻿// Cohérence des dates : la date de départ est toujours au moins le lendemain de l'arrivée.
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
     const pairs = [
         ['input[name="CheckIn"]', 'input[name="CheckOut"]'],
         ['input[name="checkIn"]', 'input[name="checkOut"]']

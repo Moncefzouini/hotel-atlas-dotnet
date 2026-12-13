@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Common/Paging.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Pagination et tri des listes, faits directement en SQL.
-//  À retenir    : ToPagedAsync(page, taille) = Count + Skip + Take ; OrderByPath("Client.LastName") trie par une colonne choisie à l'écran.
-// ============================================================================================
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,7 +16,6 @@ public class PagedResult<T>
 
 public static class QueryableExtensions
 {
-    /// <summary>Pagination côté base de données.</summary>
     public static async Task<PagedResult<T>> ToPagedAsync<T>(this IQueryable<T> query, int page, int pageSize,
         CancellationToken ct = default)
     {
@@ -34,15 +27,9 @@ public static class QueryableExtensions
         return new PagedResult<T> { Items = items, Page = page, PageSize = pageSize, TotalCount = total };
     }
 
-    /// <summary>
-    /// Tri dynamique à partir d'un chemin de propriété ("LastName", "Client.LastName", "RoomType.Name"...).
-    /// Si la propriété n'existe pas, la requête est renvoyée telle quelle.
-    /// </summary>
     public static IQueryable<T> OrderByPath<T>(this IQueryable<T> query, string? path, bool descending)
     {
         if (string.IsNullOrWhiteSpace(path)) return query;
-        // On construit par programme l'équivalent de : query.OrderBy(x => x.Client.LastName)
-        // (le nom de la colonne n'est connu qu'au clic de l'utilisateur sur l'en-tête de la grille).
         var param = Expression.Parameter(typeof(T), "x");
         Expression body = param;
         foreach (var member in path.Split('.'))
@@ -50,7 +37,7 @@ public static class QueryableExtensions
             var prop = body.Type.GetProperty(member);
             if (prop == null) return query;
             if (prop.GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.Schema.NotMappedAttribute), true).Any())
-                return query; // propriété calculée : non traduisible en SQL
+                return query;
             body = Expression.Property(body, prop);
         }
         var lambda = Expression.Lambda(body, param);

@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Controllers/ReservationsController.cs
-//  Responsable  : Othmane
-//  Rôle         : Espace client : réserver, voir ses réservations, PDF, QR, annuler, vérifier un bon.
-//  À retenir    : [Authorize] : il faut être connecté ; chaque requête est filtrée par le ClientId connecté.
-// ============================================================================================
 using Hotel.Core.Common;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
@@ -22,7 +16,6 @@ public class ReservationsController(HotelDbContext db, ReservationService servic
 {
     private const int PageSize = 8;
 
-    /// <summary>Mes réservations : recherche par référence/chambre, filtre par statut, tri et pagination.</summary>
     public async Task<IActionResult> Index(MyReservationsViewModel vm)
     {
         var q = db.Reservations.Include(r => r.Room).ThenInclude(r => r!.RoomType).Include(r => r.Payments)
@@ -70,7 +63,6 @@ public class ReservationsController(HotelDbContext db, ReservationService servic
 
             if (vm.PayDeposit)
             {
-                // Simulation d'un paiement en ligne (aucune passerelle réelle n'est appelée).
                 var deposit = Math.Round(reservation.TotalAmount * 0.3m, 2);
                 await service.AddPaymentAsync(reservation.Id, deposit, PaymentMethod.EnLigne,
                     $"WEB-{Guid.NewGuid().ToString("N")[..8].ToUpper()}", "Acompte en ligne (simulation)");
@@ -145,7 +137,6 @@ public class ReservationsController(HotelDbContext db, ReservationService servic
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    /// <summary>Page publique ouverte depuis le QR code : vérifie l'authenticité d'un bon.</summary>
     [AllowAnonymous]
     public async Task<IActionResult> Verify(string id)
     {

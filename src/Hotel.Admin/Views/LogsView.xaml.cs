@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/LogsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Consultation des journaux (table Logs) filtrés par niveau et par application.
-//  À retenir    : Lecture seule.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
@@ -11,7 +5,6 @@ using Hotel.Admin.ViewModels;
 
 namespace Hotel.Admin.Views;
 
-/// <summary>Journaux des deux applications, lus dans la table Logs.</summary>
 public partial class LogsView : UserControl
 {
     private readonly LogsViewModel _vm = new();

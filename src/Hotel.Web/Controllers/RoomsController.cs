@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Controllers/RoomsController.cs
-//  Responsable  : Othmane
-//  Rôle         : Recherche de chambres libres, fiche d'un type et envoi des photos.
-//  À retenir    : Index() = recherche ; Details() = fiche ; Image() = photo avec cache ETag.
-// ============================================================================================
 using Hotel.Core.Common;
 using Hotel.Core.Data;
 using Hotel.Core.Services;
@@ -17,7 +11,6 @@ public class RoomsController(HotelDbContext db, ReservationService reservations)
 {
     private const int PageSize = 6;
 
-    /// <summary>Recherche de chambres : filtre (texte, prix, capacité, disponibilité), tri et pagination.</summary>
     public async Task<IActionResult> Index(RoomSearchViewModel vm)
     {
         List<RoomTypeOffer> offers;
@@ -81,10 +74,6 @@ public class RoomsController(HotelDbContext db, ReservationService reservations)
         return View(type);
     }
 
-    /// <summary>
-    /// Image d'un type de chambre. Le navigateur la garde en cache mais revérifie à chaque affichage
-    /// (empreinte ETag) : une image remplacée dans le back-office apparaît tout de suite.
-    /// </summary>
     public async Task<IActionResult> Image(int id)
     {
         var img = await db.RoomTypeImages.AsNoTracking().Where(i => i.Id == id)

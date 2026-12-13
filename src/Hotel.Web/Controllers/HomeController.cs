@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Controllers/HomeController.cs
-//  Responsable  : Othmane
-//  Rôle         : Page d'accueil (types de chambres) et page d'erreur.
-//  À retenir    : Index() charge les types avec leur photo principale.
-// ============================================================================================
 using System.Diagnostics;
 using Hotel.Core.Data;
 using Hotel.Web.Models;

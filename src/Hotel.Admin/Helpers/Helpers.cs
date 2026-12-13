@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Helpers/Helpers.cs
-//  Responsable  : Houssam
-//  Rôle         : Petits outils du back-office : boîtes de dialogue, export, tri des grilles, couleurs des statuts, PDF.
-//  À retenir    : Dialogs.Confirm / Dialogs.Error pour parler à l'utilisateur ; StatusBrushConverter colore les badges.
-// ============================================================================================
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -21,7 +15,6 @@ namespace Hotel.Admin.Helpers;
 
 public static class Dialogs
 {
-    /// <summary>Notification non bloquante (toast) en bas à droite de la fenêtre principale.</summary>
     public static void Success(string message)
     {
         if (Application.Current.Windows.OfType<Views.MainWindow>().FirstOrDefault() is { } main) main.ShowToast(message);
@@ -52,7 +45,6 @@ public static class Dialogs
     public static void OpenWithShell(string path) =>
         Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
 
-    /// <summary>Exécute une action en affichant proprement les erreurs métier / techniques.</summary>
     public static async Task Run(Func<Task> action)
     {
         try { await action(); }
@@ -88,7 +80,6 @@ public static class ExportHelper
 
 public static class GridHelper
 {
-    /// <summary>Remplace le tri local du DataGrid par un tri côté base de données (avant pagination).</summary>
     public static void EnableServerSort(DataGrid grid, IPagedList vm)
     {
         grid.Sorting += (_, e) =>
@@ -104,7 +95,6 @@ public static class GridHelper
     }
 }
 
-/// <summary>Couleur associée à un statut (réservation, chambre, alerte).</summary>
 public class StatusBrushConverter : IValueConverter
 {
     private static SolidColorBrush B(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
@@ -137,7 +127,6 @@ public class StatusBrushConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>Affiche le libellé français d'une énumération (« Confirmée » au lieu de « Confirmee »).</summary>
 public class EnumLabelConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
@@ -147,7 +136,6 @@ public class EnumLabelConverter : IValueConverter
 
 public static class UiFixes
 {
-    /// <summary>Remplace le texte indicatif anglais « Select a date » des DatePicker par « jj/mm/aaaa ».</summary>
     public static void FrenchDatePickers()
     {
         EventManager.RegisterClassHandler(typeof(DatePicker), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
@@ -168,7 +156,6 @@ public static class UiFixes
 
 public static class PdfHelper
 {
-    /// <summary>Génère le bon PDF d'une réservation, l'enregistre et l'ouvre.</summary>
     public static async Task OpenVoucherAsync(int reservationId)
     {
         await using var db = AppServices.CreateDb();
@@ -182,7 +169,6 @@ public static class PdfHelper
         Dialogs.OpenWithShell(path);
     }
 
-    /// <summary>Met en file l'e-mail de confirmation (avec le bon PDF en pièce jointe).</summary>
     public static async Task SendConfirmationAsync(int reservationId)
     {
         await using var db = AppServices.CreateDb();

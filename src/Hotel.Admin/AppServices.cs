@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/AppServices.cs
-//  Responsable  : Houssam
-//  Rôle         : Services partagés du back-office : configuration, base, e-mails et utilisateur connecté.
-//  À retenir    : AppServices.CreateDb() ouvre la base ; AppServices.CurrentUser = l'employé connecté.
-// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Hotel.Core.Services;
@@ -11,7 +5,6 @@ using Microsoft.Extensions.Configuration;
 
 namespace Hotel.Admin;
 
-/// <summary>Point d'accès aux services partagés du back-office (configuration, base, e-mails, session).</summary>
 public static class AppServices
 {
     public static IConfiguration Config { get; private set; } = null!;

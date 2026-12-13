@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Program.cs
-//  Responsable  : Othmane
-//  Rôle         : Démarrage du site : services (base, e-mails, authentification), pipeline HTTP et routes.
-//  À retenir    : builder.Services = ce que le site utilise ; app.Use... = ce que traverse chaque requête.
-// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Logging;
 using Hotel.Core.Services;
@@ -12,7 +6,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-// Journal de démarrage (console) le temps de lire la configuration ; ensuite tout part dans la base.
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
 
 try

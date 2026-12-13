@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Helpers/FormWindow.cs
-//  Responsable  : Houssam
-//  Rôle         : Fenêtre de formulaire générique : on décrit les champs, elle construit l'écran.
-//  À retenir    : Utilisée pour ajouter/modifier clients, chambres, types, employés... sans écrire un XAML par formulaire.
-// ============================================================================================
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 using System.Windows;
@@ -16,14 +10,9 @@ namespace Hotel.Admin.Helpers;
 
 public enum FieldKind { Text, MultiLine, Int, Decimal, Date, Check, Combo, Password, ReadOnly }
 
-/// <param name="Path">Chemin de binding sur l'objet édité (ex : "FirstName" ou "User.Email").</param>
 public record FormField(string Label, string Path, FieldKind Kind = FieldKind.Text, IEnumerable? Items = null,
     string? DisplayPath = null, string? ValuePath = null);
 
-/// <summary>
-/// Fenêtre de formulaire générique construite à partir d'une liste de champs.
-/// Valide les conversions (nombres, dates) puis les DataAnnotations de l'objet indiqué.
-/// </summary>
 public class FormWindow : Window
 {
     private readonly object _target;
@@ -82,7 +71,6 @@ public class FormWindow : Window
         Loaded += (_, _) => _inputs.FirstOrDefault(i => i.IsEnabled && i is not CheckBox)?.Focus();
     }
 
-    /// <summary>Mot de passe saisi pour un champ de type Password.</summary>
     public string GetPassword(string path) => _passwords.TryGetValue(path, out var p) ? p.Password : "";
 
     private FrameworkElement CreateInput(FormField f)
@@ -110,7 +98,7 @@ public class FormWindow : Window
             case FieldKind.Combo:
                 var combo = new ComboBox { ItemsSource = f.Items };
                 if (f.DisplayPath != null) combo.DisplayMemberPath = f.DisplayPath;
-                else combo.ItemTemplate = LabelTemplate(); // libellés français des énumérations
+                else combo.ItemTemplate = LabelTemplate();
                 if (f.ValuePath != null)
                 {
                     combo.SelectedValuePath = f.ValuePath;
@@ -145,7 +133,6 @@ public class FormWindow : Window
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
-        // Force la mise à jour des TextBox numériques (UpdateSourceTrigger = LostFocus).
         foreach (var tb in _inputs.OfType<TextBox>())
             tb.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
 

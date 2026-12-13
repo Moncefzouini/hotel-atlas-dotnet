@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Models/ViewModels.cs
-//  Responsable  : Othmane
-//  Rôle         : Les modèles des formulaires du site, avec leurs règles de validation.
-//  À retenir    : [Required], [EmailAddress]... sont vérifiés côté client et côté serveur.
-// ============================================================================================
 using System.ComponentModel.DataAnnotations;
 using Hotel.Core.Common;
 using Hotel.Core.Entities;

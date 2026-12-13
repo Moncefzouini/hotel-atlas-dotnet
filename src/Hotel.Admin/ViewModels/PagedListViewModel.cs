@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/ViewModels/PagedListViewModel.cs
-//  Responsable  : Houssam
-//  Rôle         : Classe de base MVVM de toutes les listes : recherche, filtres, tri et pagination.
-//  À retenir    : Chaque liste hérite de cette classe et ne redéfinit que BuildQuery() (quelles lignes) et DefaultSort() (quel ordre).
-// ============================================================================================
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,10 +13,6 @@ public interface IPagedList
     void SortBy(string path, bool descending);
 }
 
-/// <summary>
-/// Liste paginée générique : recherche (avec délai de frappe), filtres, tri côté serveur et pagination.
-/// Chaque écran fournit sa requête via <see cref="BuildQuery"/>.
-/// </summary>
 public abstract partial class PagedListViewModel<T> : ObservableObject, IPagedList where T : class
 {
     private readonly DispatcherTimer _debounce;
@@ -47,10 +37,8 @@ public abstract partial class PagedListViewModel<T> : ObservableObject, IPagedLi
         _debounce.Tick += async (_, _) => { _debounce.Stop(); Page = 1; await LoadAsync(); };
     }
 
-    /// <summary>Requête filtrée (sans tri ni pagination).</summary>
     protected abstract IQueryable<T> BuildQuery(HotelDbContext db);
 
-    /// <summary>Tri appliqué quand l'utilisateur n'a pas cliqué sur une colonne.</summary>
     protected virtual IQueryable<T> DefaultSort(IQueryable<T> q) => q;
 
     private IQueryable<T> Sorted(HotelDbContext db)
@@ -85,7 +73,6 @@ public abstract partial class PagedListViewModel<T> : ObservableObject, IPagedLi
 
     protected virtual Task OnLoadedAsync(HotelDbContext db) => Task.CompletedTask;
 
-    /// <summary>Toutes les lignes correspondant aux filtres actuels (pour l'export).</summary>
     public async Task<List<T>> GetAllFilteredAsync()
     {
         await using var db = AppServices.CreateDb();
@@ -101,7 +88,6 @@ public abstract partial class PagedListViewModel<T> : ObservableObject, IPagedLi
         _ = LoadAsync();
     }
 
-    /// <summary>À appeler par les filtres : recharge la première page après un court délai.</summary>
     protected void FilterChanged()
     {
         _debounce.Stop();

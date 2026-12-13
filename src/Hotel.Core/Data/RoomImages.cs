@@ -1,16 +1,5 @@
-﻿// ============================================================================================
-//  Fichier      : Hotel.Core/Data/RoomImages.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Photos réelles des chambres, embarquées dans la DLL (Resources/Rooms).
-//  À retenir    : RoomImages.For("Suite Royale", 0) renvoie les octets de la photo principale.
-// ============================================================================================
+﻿namespace Hotel.Core.Data;
 
-namespace Hotel.Core.Data;
-
-/// <summary>
-/// Photos des types de chambres (Unsplash, voir Resources/Rooms/CREDITS.md), embarquées dans Hotel.Core :
-/// une vue de la chambre et une vue de la salle de bain ou du salon.
-/// </summary>
 public static class RoomImages
 {
     private static readonly Dictionary<string, (string Main, string Second)> ByType = new(StringComparer.OrdinalIgnoreCase)
@@ -28,7 +17,6 @@ public static class RoomImages
         ["Suite Exécutive"] = ("executive1", "executive2"),
     };
 
-    /// <summary>Illustration n° index (0 = principale) d'un type de chambre, ou null si le type n'en a pas.</summary>
     public static byte[]? For(string typeName, int index)
     {
         if (!ByType.TryGetValue(typeName, out var names)) return null;
@@ -39,5 +27,4 @@ public static class RoomImages
         stream.CopyTo(ms);
         return ms.ToArray();
     }
-
 }

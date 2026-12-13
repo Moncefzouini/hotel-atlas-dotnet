@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/ClientsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Clients : ajout, modification, suppression, import/export Excel et CSV.
-//  À retenir    : Un client qui a des réservations ne peut pas être supprimé.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
@@ -34,7 +28,6 @@ public partial class ClientsView : UserControl
         new("Nationalité", "Nationality"), new("CIN / Passeport", "IdDocument")
     };
 
-    /// <summary>Création d'un client (réutilisée depuis l'écran de réservation).</summary>
     public static async Task<Client?> CreateClientAsync()
     {
         var client = new Client();

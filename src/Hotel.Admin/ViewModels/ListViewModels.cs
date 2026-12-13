@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/ViewModels/ListViewModels.cs
-//  Responsable  : Houssam
-//  Rôle         : Les ViewModels de chaque liste (employés, clients, chambres, réservations, paiements...).
-//  À retenir    : BuildQuery() applique la recherche et les filtres de l'écran à la requête EF Core.
-// ============================================================================================
 using CommunityToolkit.Mvvm.ComponentModel;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
@@ -193,7 +187,6 @@ public partial class OutboxViewModel : PagedListViewModel<OutboxEmail>
 
     protected override IQueryable<OutboxEmail> BuildQuery(HotelDbContext db)
     {
-        // Le corps HTML et la pièce jointe ne sont pas chargés pour la liste.
         var q = db.OutboxEmails.Select(m => new OutboxEmail
         {
             Id = m.Id, To = m.To, ToName = m.ToName, Subject = m.Subject, Status = m.Status, Attempts = m.Attempts,

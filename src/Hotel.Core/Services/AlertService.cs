@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Services/AlertService.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Génère les alertes du back-office (arrivées, départs, impayés, chambres en maintenance...).
-//  À retenir    : Chaque alerte a une clé unique : relancer la génération ne crée pas de doublon.
-// ============================================================================================
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -11,10 +5,6 @@ using Serilog;
 
 namespace Hotel.Core.Services;
 
-/// <summary>
-/// Génère les alertes opérationnelles (arrivées/départs du jour, départs en retard, soldes impayés,
-/// réservations en attente, chambres en maintenance). Chaque alerte a une clé unique : pas de doublon.
-/// </summary>
 public class AlertService(HotelDbContext db)
 {
     private static readonly ILogger Log = Serilog.Log.ForContext<AlertService>();

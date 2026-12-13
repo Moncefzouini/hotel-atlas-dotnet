@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Data/HotelDbContext.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Le DbContext EF Core : liste des tables (DbSet), index uniques et relations.
-//  À retenir    : db.Reservations, db.Clients... = les tables ; OnModelCreating = contraintes de la base.
-// ============================================================================================
 using Hotel.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -30,15 +24,14 @@ public class HotelDbContext : DbContext
     public bool IsSqlServer => Database.ProviderName == "Microsoft.EntityFrameworkCore.SqlServer";
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
-        // Le modèle diffère selon le moteur (voir ConfigureConventions) : un modèle en cache par moteur.
         options.ReplaceService<IModelCacheKeyFactory, ProviderModelCacheKeyFactory>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
         if (IsSqlServer)
-            builder.Properties<decimal>().HavePrecision(18, 2);         // montants : decimal(18,2)
+            builder.Properties<decimal>().HavePrecision(18, 2);
         else
-            builder.Properties<decimal>().HaveConversion<double>();    // SQLite ne sait ni trier ni agréger des decimal
+            builder.Properties<decimal>().HaveConversion<double>();
     }
 
     protected override void OnModelCreating(ModelBuilder b)

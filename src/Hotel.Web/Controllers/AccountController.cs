@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Web/Controllers/AccountController.cs
-//  Responsable  : Othmane
-//  Rôle         : Inscription, connexion, déconnexion et profil des clients.
-//  À retenir    : Connexion par cookie : le ClientId est rangé dans les « claims » de l'utilisateur.
-// ============================================================================================
 using System.Security.Claims;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
@@ -34,7 +28,6 @@ public class AccountController(HotelDbContext db, EmailQueue emails, HotelInfo h
             ModelState.AddModelError(nameof(vm.Email), "Un compte existe déjà avec cet e-mail.");
             return View(vm);
         }
-        // Un client déjà connu de la réception peut activer son compte en ligne.
         if (client == null)
         {
             client = new Client { Email = email };

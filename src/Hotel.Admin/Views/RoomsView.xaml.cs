@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/RoomsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Chambres : liste, statut, planning d'occupation, import/export.
-//  À retenir    : Le planning dessine une case par jour et par chambre.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -126,8 +120,6 @@ public partial class RoomsView : UserControl
             new("Numéro", r => r.Number), new("Étage", r => r.Floor), new("Type", r => r.RoomType?.Name),
             new("Statut", r => r.Status.ToString()), new("Notes", r => r.Notes)
         }));
-
-    // ---------- Planning ----------
 
     private async void Planning_Changed(object? sender, EventArgs e) { if (_ready) await LoadPlanningAsync(); }
     private async void RefreshPlanning_Click(object sender, RoutedEventArgs e) => await LoadPlanningAsync();

@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/LoginWindow.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Fenêtre de connexion des employés.
-//  À retenir    : Vérifie le mot de passe avec PasswordHasher.Verify et refuse les comptes désactivés.
-// ============================================================================================
 using System.Windows;
 using Hotel.Core.Services;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +37,7 @@ public partial class LoginWindow : Window
                 _failures++;
                 Log.Warning("Échec de connexion au back-office pour {User} ({Count})", username, _failures);
                 ErrorText.Text = "Identifiant ou mot de passe incorrect.";
-                if (_failures >= 3) await Task.Delay(1500 * (_failures - 2)); // ralentit le brute-force
+                if (_failures >= 3) await Task.Delay(1500 * (_failures - 2));
                 return;
             }
             if (!user!.IsActive)

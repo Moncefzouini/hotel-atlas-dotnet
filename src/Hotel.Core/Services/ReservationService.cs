@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Core/Services/ReservationService.cs
-//  Responsable  : Moncef Zouini
-//  Rôle         : Toutes les règles de réservation : disponibilité, création, modification, statuts, paiements.
-//  À retenir    : Une règle non respectée lève BusinessException avec un message affiché tel quel.
-// ============================================================================================
 using System.Security.Cryptography;
 using Hotel.Core.Data;
 using Hotel.Core.Entities;
@@ -12,7 +6,6 @@ using Serilog;
 
 namespace Hotel.Core.Services;
 
-/// <summary>Erreur métier affichable directement à l'utilisateur.</summary>
 public class BusinessException(string message) : Exception(message);
 
 public record RoomTypeOffer(RoomType RoomType, int AvailableRooms, decimal TotalPrice, int Nights);
@@ -21,7 +14,6 @@ public class ReservationService(HotelDbContext db)
 {
     private static readonly ILogger Log = Serilog.Log.ForContext<ReservationService>();
 
-    /// <summary>Statuts qui bloquent une chambre sur la période réservée.</summary>
     public static readonly ReservationStatus[] BlockingStatuses =
         { ReservationStatus.EnAttente, ReservationStatus.Confirmee, ReservationStatus.Arrivee };
 
@@ -35,18 +27,9 @@ public class ReservationService(HotelDbContext db)
             throw new BusinessException("Un séjour ne peut pas dépasser 60 nuits.");
     }
 
-    /// <summary>Vrai si la chambre est libre sur la période (on peut ignorer une réservation, celle qu'on modifie).</summary>
     public Task<bool> IsRoomAvailableAsync(int roomId, DateTime checkIn, DateTime checkOut, int? excludeReservationId = null) =>
         AvailableRoomsQuery(checkIn, checkOut, excludeReservationId: excludeReservationId).AnyAsync(r => r.Id == roomId);
 
-    /// <summary>
-    /// Requête des chambres libres. Une chambre est libre si :
-    ///   1) son statut est « Disponible » (pas en maintenance),
-    ///   2) son type accepte assez de personnes,
-    ///   3) aucune réservation active ne la chevauche.
-    /// Deux séjours se chevauchent si : arrivée existante &lt; départ demandé ET arrivée demandée &lt; départ existant.
-    /// (Un départ le jour même d'une arrivée ne compte donc pas comme un chevauchement.)
-    /// </summary>
     public IQueryable<Room> AvailableRoomsQuery(DateTime checkIn, DateTime checkOut, int guests = 1,
         int? roomTypeId = null, int? excludeReservationId = null)
     {
@@ -63,7 +46,6 @@ public class ReservationService(HotelDbContext db)
         int? roomTypeId = null, int? excludeReservationId = null) =>
         AvailableRoomsQuery(checkIn, checkOut, guests, roomTypeId, excludeReservationId).ToListAsync();
 
-    /// <summary>Offres par type de chambre (front-office) : nombre de chambres libres et prix total du séjour.</summary>
     public async Task<List<RoomTypeOffer>> GetOffersAsync(DateTime checkIn, DateTime checkOut, int guests)
     {
         var free = await AvailableRoomsQuery(checkIn, checkOut, guests)
@@ -123,7 +105,6 @@ public class ReservationService(HotelDbContext db)
         return reservation;
     }
 
-    /// <summary>Modification des dates / chambre / occupants d'une réservation existante.</summary>
     public async Task<Reservation> UpdateAsync(int id, int roomId, DateTime checkIn, DateTime checkOut,
         int adults, int children, string? notes)
     {

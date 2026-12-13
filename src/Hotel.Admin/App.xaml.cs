@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/App.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Démarrage du back-office : culture française, journaux, base de données, puis fenêtre de connexion.
-//  À retenir    : OnStartup -> Initialize -> DbSeeder -> LoginWindow -> MainWindow.
-// ============================================================================================
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;

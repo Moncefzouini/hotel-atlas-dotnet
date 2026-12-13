@@ -1,9 +1,3 @@
-// ============================================================================================
-//  Fichier      : Hotel.Admin/Views/ReservationsView.xaml.cs
-//  Responsable  : Houssam
-//  Rôle         : Liste des réservations et actions : créer, confirmer, check-in/out, annuler, PDF, QR.
-//  À retenir    : Chaque bouton appelle ReservationService puis rafraîchit la liste.
-// ============================================================================================
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Helpers;
