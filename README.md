@@ -103,10 +103,10 @@ Pour comprendre le projet, lire dans cet ordre :
 
 | Membre | Partie | Dossiers |
 |---|---|---|
-| Moncef Zouini (chef de projet) | Modèle de données, base SQL Server, règles métier | `Hotel.Core/Entities`, `Data`, `Common`, services Reservation, Pricing, Alert, Dashboard |
+| Rida Boudlane | Modèle de données, base SQL Server, règles métier | `Hotel.Core/Entities`, `Data`, `Common`, services Reservation, Pricing, Alert, Dashboard |
 | Houssam | Back-office WPF | `Hotel.Admin` |
 | Othmane | Site client ASP.NET Core MVC | `Hotel.Web` |
-| Reda | Documents, e-mails, journaux, tests | services Pdf, QrCode, DataExchange, Email, `Logging`, `Hotel.Tests` |
+| Moncef Zouini (chef de projet) | Documents, e-mails, journaux, tests | services Pdf, QrCode, DataExchange, Email, `Logging`, `Hotel.Tests` |
 
 ## Architecture
 
