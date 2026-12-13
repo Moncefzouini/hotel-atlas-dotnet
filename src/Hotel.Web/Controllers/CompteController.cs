@@ -37,10 +37,7 @@ public class CompteController : Controller
         return RedirectToAction("Index", "Reservations");
     }
 
-    public IActionResult Inscription()
-    {
-        return View(new InscriptionModel());
-    }
+    public IActionResult Inscription() => View(new InscriptionModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]

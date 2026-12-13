@@ -17,10 +17,7 @@ public partial class EmployesPage : UserControl
         Charger();
     }
 
-    private void Charger()
-    {
-        Outils.Executer(() => grille.ItemsSource = depot.Lister(""));
-    }
+    private void Charger() => Outils.Executer(() => grille.ItemsSource = depot.Lister(""));
 
     private void Ajouter_Click(object sender, RoutedEventArgs e)
     {
@@ -32,11 +29,7 @@ public partial class EmployesPage : UserControl
     private void Modifier_Click(object sender, RoutedEventArgs e)
     {
         Employe? employe = grille.SelectedItem as Employe;
-        if (employe == null)
-        {
-            Outils.Info("Sélectionnez d'abord un employé.");
-            return;
-        }
+        if (employe == null) { Outils.Info("Sélectionnez d'abord un employé."); return; }
 
         EmployeWindow fenetre = new EmployeWindow(employe);
         fenetre.Owner = Window.GetWindow(this);
@@ -48,11 +41,7 @@ public partial class EmployesPage : UserControl
     {
         Employe? employe = grille.SelectedItem as Employe;
         if (employe == null) return;
-        if (employe.Id == Session.Employe!.Id)
-        {
-            Outils.Info("Vous ne pouvez pas supprimer votre propre compte.");
-            return;
-        }
+        if (employe.Id == Session.Employe!.Id) { Outils.Info("Vous ne pouvez pas supprimer votre propre compte."); return; }
         if (!Outils.Confirmer("Supprimer l'employé " + employe.NomComplet + " ?\n(Conseil : désactivez plutôt le compte.)")) return;
 
         Outils.Executer(() =>

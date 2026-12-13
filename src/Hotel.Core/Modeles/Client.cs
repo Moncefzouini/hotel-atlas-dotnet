@@ -14,33 +14,15 @@ public class Client : Personne, IValidable, IExportable
     {
     }
 
-    public Client(string prenom, string nom, string email, string ville) : base(prenom, nom, email)
-    {
-        Ville = ville;
-    }
+    public Client(string prenom, string nom, string email, string ville) : base(prenom, nom, email) => Ville = ville;
 
-    public bool ACompteEnLigne
-    {
-        get { return MotDePasseHash != null; }
-    }
+    public bool ACompteEnLigne => MotDePasseHash != null;
 
-    public override string Description()
-    {
-        return "Client de " + (Ville == "" ? "ville inconnue" : Ville);
-    }
+    public override string Description() => "Client de " + (Ville == "" ? "ville inconnue" : Ville);
 
-    public string? Valider()
-    {
-        return ValiderIdentite();
-    }
+    public string? Valider() => ValiderIdentite();
 
-    public string EnTeteCsv
-    {
-        get { return "Prénom;Nom;E-mail;Téléphone;Ville;Nationalité;Pièce d'identité;Compte en ligne"; }
-    }
+    public string EnTeteCsv => "Prénom;Nom;E-mail;Téléphone;Ville;Nationalité;Pièce d'identité;Compte en ligne";
 
-    public string LigneCsv()
-    {
-        return ExportCsv.Ligne(Prenom, Nom, Email, Telephone, Ville, Nationalite, PieceIdentite, ACompteEnLigne ? "Oui" : "Non");
-    }
+    public string LigneCsv() => ExportCsv.Ligne(Prenom, Nom, Email, Telephone, Ville, Nationalite, PieceIdentite, ACompteEnLigne ? "Oui" : "Non");
 }

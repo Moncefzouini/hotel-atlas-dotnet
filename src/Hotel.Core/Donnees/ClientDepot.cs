@@ -5,10 +5,7 @@ namespace Hotel.Core.Donnees;
 
 public class ClientDepot : DepotBase<Client>
 {
-    protected override string NomTable
-    {
-        get { return "Client"; }
-    }
+    protected override string NomTable => "Client";
 
     protected override Client Convertir(SqlDataReader lecteur)
     {
@@ -28,33 +25,27 @@ public class ClientDepot : DepotBase<Client>
 
     public override List<Client> Lister(string recherche)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            string sql = "SELECT * FROM Client WHERE Nom LIKE @R OR Prenom LIKE @R OR Email LIKE @R OR Ville LIKE @R ORDER BY Nom, Prenom";
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        string sql = "SELECT * FROM Client WHERE Nom LIKE @R OR Prenom LIKE @R OR Email LIKE @R OR Ville LIKE @R ORDER BY Nom, Prenom";
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        return LireListe(commande);
     }
 
     public override Client? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM Client WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM Client WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public Client? TrouverParEmail(string email)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM Client WHERE Email = @Email", connexion);
-            commande.Parameters.AddWithValue("@Email", email.Trim());
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM Client WHERE Email = @Email", connexion);
+        commande.Parameters.AddWithValue("@Email", email.Trim());
+        return LireUn(commande);
     }
 
     public void VerifierEmailLibre(Client client)
@@ -69,12 +60,10 @@ public class ClientDepot : DepotBase<Client>
         VerifierEmailLibre(client);
         string sql = "INSERT INTO Client (Prenom, Nom, Email, Telephone, Ville, Nationalite, PieceIdentite, MotDePasseHash) " +
                      "OUTPUT INSERTED.Id VALUES (@Prenom, @Nom, @Email, @Telephone, @Ville, @Nationalite, @Piece, @Hash)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, client);
-            client.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, client);
+        client.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(Client client)
@@ -82,13 +71,11 @@ public class ClientDepot : DepotBase<Client>
         VerifierEmailLibre(client);
         string sql = "UPDATE Client SET Prenom = @Prenom, Nom = @Nom, Email = @Email, Telephone = @Telephone, Ville = @Ville, " +
                      "Nationalite = @Nationalite, PieceIdentite = @Piece, MotDePasseHash = @Hash WHERE Id = @Id";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, client);
-            commande.Parameters.AddWithValue("@Id", client.Id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, client);
+        commande.Parameters.AddWithValue("@Id", client.Id);
+        commande.ExecuteNonQuery();
     }
 
     public override void Supprimer(int id)

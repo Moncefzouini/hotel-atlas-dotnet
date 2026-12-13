@@ -19,17 +19,11 @@ public abstract class Personne
         Email = email;
     }
 
-    public string NomComplet
-    {
-        get { return Prenom + " " + Nom; }
-    }
+    public string NomComplet => Prenom + " " + Nom;
 
     public abstract string Description();
 
-    public override string ToString()
-    {
-        return NomComplet;
-    }
+    public override string ToString() => NomComplet;
 
     protected string? ValiderIdentite()
     {

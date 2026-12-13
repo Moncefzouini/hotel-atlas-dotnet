@@ -11,10 +11,7 @@ public class ReservationDepot : DepotBase<Reservation>
         "FROM Reservation r JOIN Client cl ON cl.Id = r.ClientId JOIN Chambre ch ON ch.Id = r.ChambreId " +
         "JOIN TypeChambre t ON t.Id = ch.TypeChambreId ";
 
-    protected override string NomTable
-    {
-        get { return "Reservation"; }
-    }
+    protected override string NomTable => "Reservation";
 
     protected override Reservation Convertir(SqlDataReader lecteur)
     {
@@ -39,86 +36,71 @@ public class ReservationDepot : DepotBase<Reservation>
         return reservation;
     }
 
-    public override List<Reservation> Lister(string recherche)
-    {
-        return Lister(recherche, "");
-    }
+    public override List<Reservation> Lister(string recherche) => Lister(recherche, "");
 
     public List<Reservation> Lister(string recherche, string statut)
     {
         string sql = Select + "WHERE (r.Reference LIKE @R OR cl.Nom LIKE @R OR cl.Prenom LIKE @R OR ch.Numero LIKE @R) " +
                      "AND (@Statut = '' OR r.Statut = @Statut) ORDER BY r.DateArrivee DESC";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            commande.Parameters.AddWithValue("@Statut", statut);
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        commande.Parameters.AddWithValue("@Statut", statut);
+        return LireListe(commande);
     }
 
     public List<Reservation> ListerPourClient(int clientId)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE r.ClientId = @ClientId ORDER BY r.DateArrivee DESC", connexion);
-            commande.Parameters.AddWithValue("@ClientId", clientId);
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE r.ClientId = @ClientId ORDER BY r.DateArrivee DESC", connexion);
+        commande.Parameters.AddWithValue("@ClientId", clientId);
+        return LireListe(commande);
     }
 
     public override Reservation? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE r.Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE r.Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public int CompterPourClient(int clientId)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT COUNT(*) FROM Reservation WHERE ClientId = @ClientId", connexion);
-            commande.Parameters.AddWithValue("@ClientId", clientId);
-            return (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT COUNT(*) FROM Reservation WHERE ClientId = @ClientId", connexion);
+        commande.Parameters.AddWithValue("@ClientId", clientId);
+        return (int)commande.ExecuteScalar();
     }
 
     public override void Ajouter(Reservation reservation)
     {
         string sql = "INSERT INTO Reservation (Reference, ClientId, ChambreId, DateArrivee, DateDepart, NbPersonnes, Montant, Statut, Origine, Notes, DateCreation) " +
                      "OUTPUT INSERTED.Id VALUES (@Reference, @ClientId, @ChambreId, @Arrivee, @Depart, @Nb, @Montant, @Statut, @Origine, @Notes, @Creation)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@Reference", reservation.Reference);
-            commande.Parameters.AddWithValue("@ClientId", reservation.ClientId);
-            commande.Parameters.AddWithValue("@ChambreId", reservation.ChambreId);
-            commande.Parameters.AddWithValue("@Arrivee", reservation.DateArrivee.Date);
-            commande.Parameters.AddWithValue("@Depart", reservation.DateDepart.Date);
-            commande.Parameters.AddWithValue("@Nb", reservation.NbPersonnes);
-            commande.Parameters.AddWithValue("@Montant", reservation.Montant);
-            commande.Parameters.AddWithValue("@Statut", reservation.Statut);
-            commande.Parameters.AddWithValue("@Origine", reservation.Origine);
-            commande.Parameters.AddWithValue("@Notes", reservation.Notes);
-            commande.Parameters.AddWithValue("@Creation", reservation.DateCreation);
-            reservation.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@Reference", reservation.Reference);
+        commande.Parameters.AddWithValue("@ClientId", reservation.ClientId);
+        commande.Parameters.AddWithValue("@ChambreId", reservation.ChambreId);
+        commande.Parameters.AddWithValue("@Arrivee", reservation.DateArrivee.Date);
+        commande.Parameters.AddWithValue("@Depart", reservation.DateDepart.Date);
+        commande.Parameters.AddWithValue("@Nb", reservation.NbPersonnes);
+        commande.Parameters.AddWithValue("@Montant", reservation.Montant);
+        commande.Parameters.AddWithValue("@Statut", reservation.Statut);
+        commande.Parameters.AddWithValue("@Origine", reservation.Origine);
+        commande.Parameters.AddWithValue("@Notes", reservation.Notes);
+        commande.Parameters.AddWithValue("@Creation", reservation.DateCreation);
+        reservation.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(Reservation reservation)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("UPDATE Reservation SET Statut = @Statut, Notes = @Notes WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Statut", reservation.Statut);
-            commande.Parameters.AddWithValue("@Notes", reservation.Notes);
-            commande.Parameters.AddWithValue("@Id", reservation.Id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("UPDATE Reservation SET Statut = @Statut, Notes = @Notes WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Statut", reservation.Statut);
+        commande.Parameters.AddWithValue("@Notes", reservation.Notes);
+        commande.Parameters.AddWithValue("@Id", reservation.Id);
+        commande.ExecuteNonQuery();
     }
 }
 
@@ -128,10 +110,7 @@ public class PaiementDepot : DepotBase<Paiement>
         "SELECT p.*, r.Reference AS ReferenceReservation, cl.Prenom + ' ' + cl.Nom AS NomClient " +
         "FROM Paiement p JOIN Reservation r ON r.Id = p.ReservationId JOIN Client cl ON cl.Id = r.ClientId ";
 
-    protected override string NomTable
-    {
-        get { return "Paiement"; }
-    }
+    protected override string NomTable => "Paiement";
 
     protected override Paiement Convertir(SqlDataReader lecteur)
     {
@@ -149,42 +128,34 @@ public class PaiementDepot : DepotBase<Paiement>
 
     public override List<Paiement> Lister(string recherche)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE r.Reference LIKE @R OR cl.Nom LIKE @R OR p.Mode LIKE @R ORDER BY p.DatePaiement DESC", connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE r.Reference LIKE @R OR cl.Nom LIKE @R OR p.Mode LIKE @R ORDER BY p.DatePaiement DESC", connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        return LireListe(commande);
     }
 
     public override Paiement? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE p.Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE p.Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public override void Ajouter(Paiement paiement)
     {
         string sql = "INSERT INTO Paiement (ReservationId, Montant, Mode, DatePaiement, Notes) OUTPUT INSERTED.Id " +
                      "VALUES (@ReservationId, @Montant, @Mode, @Date, @Notes)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@ReservationId", paiement.ReservationId);
-            commande.Parameters.AddWithValue("@Montant", paiement.Montant);
-            commande.Parameters.AddWithValue("@Mode", paiement.Mode);
-            commande.Parameters.AddWithValue("@Date", paiement.DatePaiement);
-            commande.Parameters.AddWithValue("@Notes", paiement.Notes);
-            paiement.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@ReservationId", paiement.ReservationId);
+        commande.Parameters.AddWithValue("@Montant", paiement.Montant);
+        commande.Parameters.AddWithValue("@Mode", paiement.Mode);
+        commande.Parameters.AddWithValue("@Date", paiement.DatePaiement);
+        commande.Parameters.AddWithValue("@Notes", paiement.Notes);
+        paiement.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(Paiement paiement)
-    {
-        throw new RegleMetierException("Un paiement ne se modifie pas : supprimez-le puis encaissez à nouveau.");
-    }
+        => throw new RegleMetierException("Un paiement ne se modifie pas : supprimez-le puis encaissez à nouveau.");
 }

@@ -17,15 +17,9 @@ public partial class ChambresPage : UserControl
         Charger();
     }
 
-    private void Charger()
-    {
-        Outils.Executer(() => grille.ItemsSource = depot.Lister(txtRecherche.Text));
-    }
+    private void Charger() => Outils.Executer(() => grille.ItemsSource = depot.Lister(txtRecherche.Text));
 
-    private void Recherche_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        Charger();
-    }
+    private void Recherche_TextChanged(object sender, TextChangedEventArgs e) => Charger();
 
     private void Ajouter_Click(object sender, RoutedEventArgs e)
     {
@@ -37,11 +31,7 @@ public partial class ChambresPage : UserControl
     private void Modifier_Click(object sender, RoutedEventArgs e)
     {
         Chambre? chambre = grille.SelectedItem as Chambre;
-        if (chambre == null)
-        {
-            Outils.Info("Sélectionnez d'abord une chambre.");
-            return;
-        }
+        if (chambre == null) { Outils.Info("Sélectionnez d'abord une chambre."); return; }
 
         ChambreWindow fenetre = new ChambreWindow(chambre);
         fenetre.Owner = Window.GetWindow(this);
@@ -64,7 +54,5 @@ public partial class ChambresPage : UserControl
     }
 
     private void Exporter_Click(object sender, RoutedEventArgs e)
-    {
-        Outils.Executer(() => Outils.Exporter("chambres", depot.Lister(txtRecherche.Text)));
-    }
+        => Outils.Executer(() => Outils.Exporter("chambres", depot.Lister(txtRecherche.Text)));
 }

@@ -35,15 +35,10 @@ public static class Outils
         }
     }
 
-    public static void Info(string message)
-    {
-        MessageBox.Show(message, InfosHotel.Nom, MessageBoxButton.OK, MessageBoxImage.Information);
-    }
+    public static void Info(string message) => MessageBox.Show(message, InfosHotel.Nom, MessageBoxButton.OK, MessageBoxImage.Information);
 
     public static bool Confirmer(string question)
-    {
-        return MessageBox.Show(question, "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
-    }
+        => MessageBox.Show(question, "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     public static bool Valider(IValidable objet)
     {

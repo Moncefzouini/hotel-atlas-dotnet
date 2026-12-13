@@ -17,10 +17,7 @@ public partial class ClientWindow : Window
         Title = client.Id == 0 ? "Nouveau client" : "Modifier le client";
     }
 
-    public Client Client
-    {
-        get { return client; }
-    }
+    public Client Client => client;
 
     private void Enregistrer_Click(object sender, RoutedEventArgs e)
     {

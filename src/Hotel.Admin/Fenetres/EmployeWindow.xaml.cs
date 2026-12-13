@@ -18,9 +18,7 @@ public partial class EmployeWindow : Window
         cmbRole.SelectedItem = employe.Role;
 
         if (employe.Id == 0)
-        {
             Title = "Nouvel employé";
-        }
         else
         {
             Title = "Modifier " + employe.NomComplet;
@@ -40,11 +38,7 @@ public partial class EmployeWindow : Window
             Outils.Info("Vous ne pouvez pas retirer votre propre rôle d'administrateur ni désactiver votre compte.");
             return;
         }
-        if (employe.Id == 0 && motDePasse == "")
-        {
-            Outils.Info("Saisissez un mot de passe pour le nouvel employé.");
-            return;
-        }
+        if (employe.Id == 0 && motDePasse == "") { Outils.Info("Saisissez un mot de passe pour le nouvel employé."); return; }
         if (motDePasse != "" && !MotDePasse.EstAssezLong(motDePasse))
         {
             Outils.Info("Le mot de passe doit contenir au moins 8 caractères.");

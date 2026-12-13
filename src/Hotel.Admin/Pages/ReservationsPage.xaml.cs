@@ -20,17 +20,11 @@ public partial class ReservationsPage : UserControl
     {
         InitializeComponent();
         cmbStatut.Items.Add(Tous);
-        foreach (string statut in Reservation.Statuts)
-        {
-            cmbStatut.Items.Add(statut);
-        }
+        foreach (string statut in Reservation.Statuts) cmbStatut.Items.Add(statut);
         cmbStatut.SelectedIndex = 0;
     }
 
-    private void Page_Loaded(object sender, RoutedEventArgs e)
-    {
-        Charger();
-    }
+    private void Page_Loaded(object sender, RoutedEventArgs e) => Charger();
 
     private void Charger()
     {
@@ -47,15 +41,9 @@ public partial class ReservationsPage : UserControl
         return reservation;
     }
 
-    private void Recherche_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        Charger();
-    }
+    private void Recherche_TextChanged(object sender, TextChangedEventArgs e) => Charger();
 
-    private void Statut_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        Charger();
-    }
+    private void Statut_SelectionChanged(object sender, SelectionChangedEventArgs e) => Charger();
 
     private void Nouvelle_Click(object sender, RoutedEventArgs e)
     {
@@ -82,34 +70,19 @@ public partial class ReservationsPage : UserControl
     }
 
     private void Confirmer_Click(object sender, RoutedEventArgs e)
-    {
-        ChangerStatut(Reservation.Confirmee, "Confirmer la réservation et envoyer l'e-mail ?");
-    }
+        => ChangerStatut(Reservation.Confirmee, "Confirmer la réservation et envoyer l'e-mail ?");
 
-    private void Arrivee_Click(object sender, RoutedEventArgs e)
-    {
-        ChangerStatut(Reservation.EnSejour, "Enregistrer l'arrivée du client ?");
-    }
+    private void Arrivee_Click(object sender, RoutedEventArgs e) => ChangerStatut(Reservation.EnSejour, "Enregistrer l'arrivée du client ?");
 
-    private void Depart_Click(object sender, RoutedEventArgs e)
-    {
-        ChangerStatut(Reservation.Terminee, "Enregistrer le départ du client ?");
-    }
+    private void Depart_Click(object sender, RoutedEventArgs e) => ChangerStatut(Reservation.Terminee, "Enregistrer le départ du client ?");
 
-    private void Annuler_Click(object sender, RoutedEventArgs e)
-    {
-        ChangerStatut(Reservation.Annulee, "Annuler la réservation ?");
-    }
+    private void Annuler_Click(object sender, RoutedEventArgs e) => ChangerStatut(Reservation.Annulee, "Annuler la réservation ?");
 
     private void Paiement_Click(object sender, RoutedEventArgs e)
     {
         Reservation? reservation = Selection();
         if (reservation == null) return;
-        if (reservation.Reste <= 0)
-        {
-            Outils.Info("Cette réservation est déjà entièrement payée.");
-            return;
-        }
+        if (reservation.Reste <= 0) { Outils.Info("Cette réservation est déjà entièrement payée."); return; }
 
         PaiementWindow fenetre = new PaiementWindow(reservation);
         fenetre.Owner = Window.GetWindow(this);
@@ -137,17 +110,11 @@ public partial class ReservationsPage : UserControl
     {
         Reservation? reservation = Selection();
         if (reservation == null) return;
-        if (reservation.Statut == Reservation.Annulee)
-        {
-            Outils.Info("Cette réservation est annulée.");
-            return;
-        }
+        if (reservation.Statut == Reservation.Annulee) { Outils.Info("Cette réservation est annulée."); return; }
 
         Outils.Info(EmailService.EnvoyerConfirmation(reservation));
     }
 
     private void Exporter_Click(object sender, RoutedEventArgs e)
-    {
-        Outils.Executer(() => Outils.Exporter("reservations", (List<Reservation>)grille.ItemsSource));
-    }
+        => Outils.Executer(() => Outils.Exporter("reservations", (List<Reservation>)grille.ItemsSource));
 }

@@ -24,12 +24,10 @@ public abstract class DepotBase<T> : IDepot<T> where T : class
 
     public virtual void Supprimer(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("DELETE FROM " + NomTable + " WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("DELETE FROM " + NomTable + " WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        commande.ExecuteNonQuery();
     }
 
     protected List<T> LireListe(SqlCommand commande)
@@ -37,10 +35,7 @@ public abstract class DepotBase<T> : IDepot<T> where T : class
         List<T> liste = new List<T>();
         using (SqlDataReader lecteur = commande.ExecuteReader())
         {
-            while (lecteur.Read())
-            {
-                liste.Add(Convertir(lecteur));
-            }
+            while (lecteur.Read()) liste.Add(Convertir(lecteur));
         }
         return liste;
     }
@@ -52,8 +47,5 @@ public abstract class DepotBase<T> : IDepot<T> where T : class
         return liste[0];
     }
 
-    protected static string Motif(string recherche)
-    {
-        return "%" + recherche.Trim() + "%";
-    }
+    protected static string Motif(string recherche) => "%" + recherche.Trim() + "%";
 }

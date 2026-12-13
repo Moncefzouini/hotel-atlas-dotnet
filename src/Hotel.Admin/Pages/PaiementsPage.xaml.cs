@@ -27,18 +27,12 @@ public partial class PaiementsPage : UserControl
             grille.ItemsSource = paiements;
 
             decimal total = 0;
-            foreach (Paiement paiement in paiements)
-            {
-                total += paiement.Montant;
-            }
+            foreach (Paiement paiement in paiements) total += paiement.Montant;
             txtTotal.Text = paiements.Count + " paiement(s) — total : " + total.ToString("N2") + " " + InfosHotel.Devise;
         });
     }
 
-    private void Recherche_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        Charger();
-    }
+    private void Recherche_TextChanged(object sender, TextChangedEventArgs e) => Charger();
 
     private void Encaisser_Click(object sender, RoutedEventArgs e)
     {
@@ -62,7 +56,5 @@ public partial class PaiementsPage : UserControl
     }
 
     private void Exporter_Click(object sender, RoutedEventArgs e)
-    {
-        Outils.Executer(() => Outils.Exporter("paiements", depot.Lister(txtRecherche.Text)));
-    }
+        => Outils.Executer(() => Outils.Exporter("paiements", depot.Lister(txtRecherche.Text)));
 }

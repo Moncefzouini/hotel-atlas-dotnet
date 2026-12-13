@@ -45,9 +45,7 @@ public class ServicesTests
     [InlineData(Reservation.Terminee, Reservation.Confirmee, false)]
     [InlineData(Reservation.Annulee, Reservation.Confirmee, false)]
     public void Seules_certaines_transitions_sont_autorisees(string actuel, string nouveau, bool attendu)
-    {
-        Assert.Equal(attendu, ReservationService.TransitionAutorisee(actuel, nouveau));
-    }
+        => Assert.Equal(attendu, ReservationService.TransitionAutorisee(actuel, nouveau));
 
     [Fact]
     public void Chaque_reference_est_unique()

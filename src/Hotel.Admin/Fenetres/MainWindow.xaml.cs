@@ -19,40 +19,19 @@ public partial class MainWindow : Window
         zoneContenu.Content = new TableauBordPage();
     }
 
-    private void TableauBord_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new TableauBordPage();
-    }
+    private void TableauBord_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new TableauBordPage();
 
-    private void Reservations_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new ReservationsPage();
-    }
+    private void Reservations_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new ReservationsPage();
 
-    private void Chambres_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new ChambresPage();
-    }
+    private void Chambres_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new ChambresPage();
 
-    private void Types_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new TypesChambrePage();
-    }
+    private void Types_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new TypesChambrePage();
 
-    private void Clients_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new ClientsPage();
-    }
+    private void Clients_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new ClientsPage();
 
-    private void Paiements_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new PaiementsPage();
-    }
+    private void Paiements_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new PaiementsPage();
 
-    private void Employes_Click(object sender, RoutedEventArgs e)
-    {
-        zoneContenu.Content = new EmployesPage();
-    }
+    private void Employes_Click(object sender, RoutedEventArgs e) => zoneContenu.Content = new EmployesPage();
 
     private void Deconnexion_Click(object sender, RoutedEventArgs e)
     {

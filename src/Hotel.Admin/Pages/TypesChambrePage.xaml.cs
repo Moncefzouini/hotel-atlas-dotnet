@@ -17,10 +17,7 @@ public partial class TypesChambrePage : UserControl
         Charger();
     }
 
-    private void Charger()
-    {
-        Outils.Executer(() => grille.ItemsSource = depot.Lister(""));
-    }
+    private void Charger() => Outils.Executer(() => grille.ItemsSource = depot.Lister(""));
 
     private void Ajouter_Click(object sender, RoutedEventArgs e)
     {
@@ -32,11 +29,7 @@ public partial class TypesChambrePage : UserControl
     private void Modifier_Click(object sender, RoutedEventArgs e)
     {
         TypeChambre? type = grille.SelectedItem as TypeChambre;
-        if (type == null)
-        {
-            Outils.Info("Sélectionnez d'abord un type de chambre.");
-            return;
-        }
+        if (type == null) { Outils.Info("Sélectionnez d'abord un type de chambre."); return; }
 
         TypeChambreWindow fenetre = new TypeChambreWindow(type);
         fenetre.Owner = Window.GetWindow(this);

@@ -11,29 +11,24 @@ public static class EmailService
     public static string Utilisateur { get; set; } = "";
     public static string MotDePasseSmtp { get; set; } = "";
 
-    public static bool EstConfigure
-    {
-        get { return Utilisateur != "" && MotDePasseSmtp != ""; }
-    }
+    public static bool EstConfigure => Utilisateur != "" && MotDePasseSmtp != "";
 
     public static void Envoyer(string destinataire, string sujet, string corpsHtml, byte[]? pdf, string nomPdf)
     {
         if (!EstConfigure) throw new InvalidOperationException("le serveur d'envoi (SMTP) n'est pas configuré");
 
-        using (MailMessage message = new MailMessage())
-        using (SmtpClient smtp = new SmtpClient(Serveur, Port))
-        {
-            message.From = new MailAddress(Utilisateur, InfosHotel.Nom);
-            message.To.Add(destinataire);
-            message.Subject = sujet;
-            message.Body = corpsHtml;
-            message.IsBodyHtml = true;
-            if (pdf != null) message.Attachments.Add(new Attachment(new MemoryStream(pdf), nomPdf, "application/pdf"));
+        using MailMessage message = new MailMessage();
+        using SmtpClient smtp = new SmtpClient(Serveur, Port);
+        message.From = new MailAddress(Utilisateur, InfosHotel.Nom);
+        message.To.Add(destinataire);
+        message.Subject = sujet;
+        message.Body = corpsHtml;
+        message.IsBodyHtml = true;
+        if (pdf != null) message.Attachments.Add(new Attachment(new MemoryStream(pdf), nomPdf, "application/pdf"));
 
-            smtp.EnableSsl = true;
-            smtp.Credentials = new NetworkCredential(Utilisateur, MotDePasseSmtp);
-            smtp.Send(message);
-        }
+        smtp.EnableSsl = true;
+        smtp.Credentials = new NetworkCredential(Utilisateur, MotDePasseSmtp);
+        smtp.Send(message);
     }
 
     public static string EnvoyerConfirmation(Reservation r)

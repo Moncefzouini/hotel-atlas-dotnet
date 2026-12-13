@@ -34,8 +34,5 @@ public partial class TableauBordPage : UserControl
         });
     }
 
-    private void Actualiser_Click(object sender, RoutedEventArgs e)
-    {
-        Charger();
-    }
+    private void Actualiser_Click(object sender, RoutedEventArgs e) => Charger();
 }

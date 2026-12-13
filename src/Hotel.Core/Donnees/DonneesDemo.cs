@@ -62,10 +62,7 @@ public static class DonneesDemo
         };
 
         TypeChambreDepot depot = new TypeChambreDepot();
-        foreach (TypeChambre type in types)
-        {
-            depot.Ajouter(type);
-        }
+        foreach (TypeChambre type in types) depot.Ajouter(type);
         return types;
     }
 

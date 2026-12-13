@@ -14,15 +14,9 @@ public class ReservationsController : Controller
     private readonly ReservationDepot reservations = new ReservationDepot();
     private readonly ReservationService service = new ReservationService();
 
-    private int ClientId
-    {
-        get { return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!); }
-    }
+    private int ClientId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public IActionResult Index()
-    {
-        return View(reservations.ListerPourClient(ClientId));
-    }
+    public IActionResult Index() => View(reservations.ListerPourClient(ClientId));
 
     public IActionResult Reserver(int typeId, RechercheModel recherche)
     {

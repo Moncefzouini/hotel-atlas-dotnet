@@ -14,20 +14,11 @@ public abstract class Employe : Personne, IValidable
 
     public abstract string Role { get; }
 
-    public virtual bool PeutSupprimerPaiement
-    {
-        get { return false; }
-    }
+    public virtual bool PeutSupprimerPaiement => false;
 
-    public virtual bool PeutGererEmployes
-    {
-        get { return false; }
-    }
+    public virtual bool PeutGererEmployes => false;
 
-    public override string Description()
-    {
-        return Role + " (" + Identifiant + ")";
-    }
+    public override string Description() => Role + " (" + Identifiant + ")";
 
     public string? Valider()
     {
@@ -45,34 +36,19 @@ public abstract class Employe : Personne, IValidable
 
 public class Receptionniste : Employe
 {
-    public override string Role
-    {
-        get { return RoleReceptionniste; }
-    }
+    public override string Role => RoleReceptionniste;
 }
 
 public class Manager : Employe
 {
-    public override string Role
-    {
-        get { return RoleManager; }
-    }
+    public override string Role => RoleManager;
 
-    public override bool PeutSupprimerPaiement
-    {
-        get { return true; }
-    }
+    public override bool PeutSupprimerPaiement => true;
 }
 
 public sealed class Administrateur : Manager
 {
-    public override string Role
-    {
-        get { return RoleAdministrateur; }
-    }
+    public override string Role => RoleAdministrateur;
 
-    public override bool PeutGererEmployes
-    {
-        get { return true; }
-    }
+    public override bool PeutGererEmployes => true;
 }

@@ -21,10 +21,7 @@ public class TypeChambre : IValidable
         return null;
     }
 
-    public override string ToString()
-    {
-        return Nom;
-    }
+    public override string ToString() => Nom;
 }
 
 public class Chambre : IValidable, IExportable
@@ -54,17 +51,9 @@ public class Chambre : IValidable, IExportable
     }
 
     public override string ToString()
-    {
-        return "Chambre " + Numero + " — " + NomType + " — " + PrixNuit.ToString("N0") + " " + InfosHotel.Devise + " / nuit";
-    }
+        => "Chambre " + Numero + " — " + NomType + " — " + PrixNuit.ToString("N0") + " " + InfosHotel.Devise + " / nuit";
 
-    public string EnTeteCsv
-    {
-        get { return "Numéro;Étage;Type;Capacité;Prix par nuit;Statut;Notes"; }
-    }
+    public string EnTeteCsv => "Numéro;Étage;Type;Capacité;Prix par nuit;Statut;Notes";
 
-    public string LigneCsv()
-    {
-        return ExportCsv.Ligne(Numero, Etage, NomType, Capacite, PrixNuit, Statut, Notes);
-    }
+    public string LigneCsv() => ExportCsv.Ligne(Numero, Etage, NomType, Capacite, PrixNuit, Statut, Notes);
 }

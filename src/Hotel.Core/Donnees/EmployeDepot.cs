@@ -5,10 +5,7 @@ namespace Hotel.Core.Donnees;
 
 public class EmployeDepot : DepotBase<Employe>
 {
-    protected override string NomTable
-    {
-        get { return "Employe"; }
-    }
+    protected override string NomTable => "Employe";
 
     protected override Employe Convertir(SqlDataReader lecteur)
     {
@@ -28,68 +25,56 @@ public class EmployeDepot : DepotBase<Employe>
 
     public override List<Employe> Lister(string recherche)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            string sql = "SELECT * FROM Employe WHERE Nom LIKE @R OR Prenom LIKE @R OR Identifiant LIKE @R ORDER BY Nom";
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        string sql = "SELECT * FROM Employe WHERE Nom LIKE @R OR Prenom LIKE @R OR Identifiant LIKE @R ORDER BY Nom";
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        return LireListe(commande);
     }
 
     public override Employe? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM Employe WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM Employe WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public Employe? TrouverParIdentifiant(string identifiant)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM Employe WHERE Identifiant = @Identifiant", connexion);
-            commande.Parameters.AddWithValue("@Identifiant", identifiant.Trim());
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM Employe WHERE Identifiant = @Identifiant", connexion);
+        commande.Parameters.AddWithValue("@Identifiant", identifiant.Trim());
+        return LireUn(commande);
     }
 
     public override void Ajouter(Employe employe)
     {
         string sql = "INSERT INTO Employe (Prenom, Nom, Email, Telephone, Identifiant, MotDePasseHash, Role, Actif) " +
                      "OUTPUT INSERTED.Id VALUES (@Prenom, @Nom, @Email, @Telephone, @Identifiant, @Hash, @Role, @Actif)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, employe);
-            employe.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, employe);
+        employe.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(Employe employe)
     {
         string sql = "UPDATE Employe SET Prenom = @Prenom, Nom = @Nom, Email = @Email, Telephone = @Telephone, " +
                      "Identifiant = @Identifiant, MotDePasseHash = @Hash, Role = @Role, Actif = @Actif WHERE Id = @Id";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, employe);
-            commande.Parameters.AddWithValue("@Id", employe.Id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, employe);
+        commande.Parameters.AddWithValue("@Id", employe.Id);
+        commande.ExecuteNonQuery();
     }
 
     public void EnregistrerConnexion(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("UPDATE Employe SET DerniereConnexion = GETDATE() WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("UPDATE Employe SET DerniereConnexion = GETDATE() WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        commande.ExecuteNonQuery();
     }
 
     private static void RemplirParametres(SqlCommand commande, Employe employe)

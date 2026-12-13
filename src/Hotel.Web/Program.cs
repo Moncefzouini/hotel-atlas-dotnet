@@ -26,10 +26,7 @@ CultureInfo francais = new CultureInfo("fr-FR");
 CultureInfo.DefaultThreadCurrentCulture = francais;
 CultureInfo.DefaultThreadCurrentUICulture = francais;
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Erreur");
-}
+if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Home/Erreur");
 
 app.UseStaticFiles();
 app.UseRouting();

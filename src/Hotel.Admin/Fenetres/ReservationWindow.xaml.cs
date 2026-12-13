@@ -74,16 +74,8 @@ public partial class ReservationWindow : Window
     {
         Client? client = cmbClient.SelectedItem as Client;
         Chambre? chambre = lstChambres.SelectedItem as Chambre;
-        if (client == null)
-        {
-            Outils.Info("Choisissez un client.");
-            return;
-        }
-        if (chambre == null)
-        {
-            Outils.Info("Cherchez puis choisissez une chambre libre.");
-            return;
-        }
+        if (client == null) { Outils.Info("Choisissez un client."); return; }
+        if (chambre == null) { Outils.Info("Cherchez puis choisissez une chambre libre."); return; }
         if (!LireCriteres(out DateTime arrivee, out DateTime depart, out int personnes)) return;
 
         Outils.Executer(() =>

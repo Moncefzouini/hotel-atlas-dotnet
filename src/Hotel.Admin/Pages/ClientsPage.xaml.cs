@@ -17,10 +17,7 @@ public partial class ClientsPage : UserControl
         Charger();
     }
 
-    private void Charger()
-    {
-        Outils.Executer(() => grille.ItemsSource = depot.Lister(txtRecherche.Text));
-    }
+    private void Charger() => Outils.Executer(() => grille.ItemsSource = depot.Lister(txtRecherche.Text));
 
     private Client? Selection()
     {
@@ -29,10 +26,7 @@ public partial class ClientsPage : UserControl
         return client;
     }
 
-    private void Recherche_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        Charger();
-    }
+    private void Recherche_TextChanged(object sender, TextChangedEventArgs e) => Charger();
 
     private void Ajouter_Click(object sender, RoutedEventArgs e)
     {
@@ -77,7 +71,5 @@ public partial class ClientsPage : UserControl
     }
 
     private void Exporter_Click(object sender, RoutedEventArgs e)
-    {
-        Outils.Executer(() => Outils.Exporter("clients", depot.Lister(txtRecherche.Text)));
-    }
+        => Outils.Executer(() => Outils.Exporter("clients", depot.Lister(txtRecherche.Text)));
 }

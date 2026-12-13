@@ -5,10 +5,7 @@ namespace Hotel.Core.Donnees;
 
 public class TypeChambreDepot : DepotBase<TypeChambre>
 {
-    protected override string NomTable
-    {
-        get { return "TypeChambre"; }
-    }
+    protected override string NomTable => "TypeChambre";
 
     protected override TypeChambre Convertir(SqlDataReader lecteur)
     {
@@ -26,47 +23,39 @@ public class TypeChambreDepot : DepotBase<TypeChambre>
 
     public override List<TypeChambre> Lister(string recherche)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM TypeChambre WHERE Nom LIKE @R ORDER BY PrixNuit", connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM TypeChambre WHERE Nom LIKE @R ORDER BY PrixNuit", connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        return LireListe(commande);
     }
 
     public override TypeChambre? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand("SELECT * FROM TypeChambre WHERE Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand("SELECT * FROM TypeChambre WHERE Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public override void Ajouter(TypeChambre type)
     {
         string sql = "INSERT INTO TypeChambre (Nom, Description, Capacite, Superficie, PrixNuit, Equipements, Image) " +
                      "OUTPUT INSERTED.Id VALUES (@Nom, @Description, @Capacite, @Superficie, @Prix, @Equipements, @Image)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, type);
-            type.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, type);
+        type.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(TypeChambre type)
     {
         string sql = "UPDATE TypeChambre SET Nom = @Nom, Description = @Description, Capacite = @Capacite, " +
                      "Superficie = @Superficie, PrixNuit = @Prix, Equipements = @Equipements, Image = @Image WHERE Id = @Id";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, type);
-            commande.Parameters.AddWithValue("@Id", type.Id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, type);
+        commande.Parameters.AddWithValue("@Id", type.Id);
+        commande.ExecuteNonQuery();
     }
 
     public override void Supprimer(int id)
@@ -98,10 +87,7 @@ public class ChambreDepot : DepotBase<Chambre>
     private const string Select =
         "SELECT c.*, t.Nom AS NomType, t.Capacite, t.PrixNuit FROM Chambre c JOIN TypeChambre t ON t.Id = c.TypeChambreId ";
 
-    protected override string NomTable
-    {
-        get { return "Chambre"; }
-    }
+    protected override string NomTable => "Chambre";
 
     protected override Chambre Convertir(SqlDataReader lecteur)
     {
@@ -120,22 +106,18 @@ public class ChambreDepot : DepotBase<Chambre>
 
     public override List<Chambre> Lister(string recherche)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE c.Numero LIKE @R OR t.Nom LIKE @R OR c.Statut LIKE @R ORDER BY c.Numero", connexion);
-            commande.Parameters.AddWithValue("@R", Motif(recherche));
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE c.Numero LIKE @R OR t.Nom LIKE @R OR c.Statut LIKE @R ORDER BY c.Numero", connexion);
+        commande.Parameters.AddWithValue("@R", Motif(recherche));
+        return LireListe(commande);
     }
 
     public override Chambre? Trouver(int id)
     {
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(Select + "WHERE c.Id = @Id", connexion);
-            commande.Parameters.AddWithValue("@Id", id);
-            return LireUn(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(Select + "WHERE c.Id = @Id", connexion);
+        commande.Parameters.AddWithValue("@Id", id);
+        return LireUn(commande);
     }
 
     public List<Chambre> ListerLibres(DateTime arrivee, DateTime depart, int nbPersonnes)
@@ -145,38 +127,32 @@ public class ChambreDepot : DepotBase<Chambre>
             "  SELECT 1 FROM Reservation r WHERE r.ChambreId = c.Id AND r.Statut NOT IN (N'Annulée', N'Terminée')" +
             "  AND r.DateArrivee < @Depart AND r.DateDepart > @Arrivee) " +
             "ORDER BY t.PrixNuit, c.Numero";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            commande.Parameters.AddWithValue("@Nb", nbPersonnes);
-            commande.Parameters.AddWithValue("@Arrivee", arrivee.Date);
-            commande.Parameters.AddWithValue("@Depart", depart.Date);
-            return LireListe(commande);
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        commande.Parameters.AddWithValue("@Nb", nbPersonnes);
+        commande.Parameters.AddWithValue("@Arrivee", arrivee.Date);
+        commande.Parameters.AddWithValue("@Depart", depart.Date);
+        return LireListe(commande);
     }
 
     public override void Ajouter(Chambre chambre)
     {
         string sql = "INSERT INTO Chambre (Numero, Etage, TypeChambreId, Statut, Notes) OUTPUT INSERTED.Id " +
                      "VALUES (@Numero, @Etage, @TypeId, @Statut, @Notes)";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, chambre);
-            chambre.Id = (int)commande.ExecuteScalar();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, chambre);
+        chambre.Id = (int)commande.ExecuteScalar();
     }
 
     public override void Modifier(Chambre chambre)
     {
         string sql = "UPDATE Chambre SET Numero = @Numero, Etage = @Etage, TypeChambreId = @TypeId, Statut = @Statut, Notes = @Notes WHERE Id = @Id";
-        using (SqlConnection connexion = BaseDeDonnees.OuvrirConnexion())
-        {
-            SqlCommand commande = new SqlCommand(sql, connexion);
-            RemplirParametres(commande, chambre);
-            commande.Parameters.AddWithValue("@Id", chambre.Id);
-            commande.ExecuteNonQuery();
-        }
+        using SqlConnection connexion = BaseDeDonnees.OuvrirConnexion();
+        SqlCommand commande = new SqlCommand(sql, connexion);
+        RemplirParametres(commande, chambre);
+        commande.Parameters.AddWithValue("@Id", chambre.Id);
+        commande.ExecuteNonQuery();
     }
 
     public override void Supprimer(int id)

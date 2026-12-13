@@ -27,10 +27,7 @@ public class ReservationService
     {
         const string lettres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         string code = "";
-        for (int i = 0; i < 5; i++)
-        {
-            code += lettres[Random.Shared.Next(lettres.Length)];
-        }
+        for (int i = 0; i < 5; i++) code += lettres[Random.Shared.Next(lettres.Length)];
         return "RES-" + DateTime.Now.ToString("yyMMdd") + "-" + code;
     }
 

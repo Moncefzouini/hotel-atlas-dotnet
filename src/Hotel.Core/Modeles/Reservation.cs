@@ -33,30 +33,15 @@ public class Reservation : IExportable
     public string NomType { get; set; } = "";
     public decimal MontantPaye { get; set; }
 
-    public int Nuits
-    {
-        get { return (DateDepart.Date - DateArrivee.Date).Days; }
-    }
+    public int Nuits => (DateDepart.Date - DateArrivee.Date).Days;
 
-    public decimal Reste
-    {
-        get { return Montant - MontantPaye; }
-    }
+    public decimal Reste => Montant - MontantPaye;
 
-    public bool EstActive
-    {
-        get { return Statut != Annulee && Statut != Terminee; }
-    }
+    public bool EstActive => Statut != Annulee && Statut != Terminee;
 
-    public override string ToString()
-    {
-        return Reference + " — " + NomClient + " — reste " + Reste.ToString("N2") + " " + InfosHotel.Devise;
-    }
+    public override string ToString() => Reference + " — " + NomClient + " — reste " + Reste.ToString("N2") + " " + InfosHotel.Devise;
 
-    public string EnTeteCsv
-    {
-        get { return "Référence;Client;Chambre;Type;Arrivée;Départ;Nuits;Personnes;Montant;Payé;Reste;Statut;Origine"; }
-    }
+    public string EnTeteCsv => "Référence;Client;Chambre;Type;Arrivée;Départ;Nuits;Personnes;Montant;Payé;Reste;Statut;Origine";
 
     public string LigneCsv()
     {
@@ -79,13 +64,7 @@ public class Paiement : IExportable
     public string ReferenceReservation { get; set; } = "";
     public string NomClient { get; set; } = "";
 
-    public string EnTeteCsv
-    {
-        get { return "Date;Réservation;Client;Montant;Mode;Notes"; }
-    }
+    public string EnTeteCsv => "Date;Réservation;Client;Montant;Mode;Notes";
 
-    public string LigneCsv()
-    {
-        return ExportCsv.Ligne(DatePaiement.ToString("dd/MM/yyyy HH:mm"), ReferenceReservation, NomClient, Montant, Mode, Notes);
-    }
+    public string LigneCsv() => ExportCsv.Ligne(DatePaiement.ToString("dd/MM/yyyy HH:mm"), ReferenceReservation, NomClient, Montant, Mode, Notes);
 }

@@ -12,8 +12,5 @@ public class HomeController : Controller
         return View(new TypeChambreDepot().Lister(""));
     }
 
-    public IActionResult Erreur()
-    {
-        return View();
-    }
+    public IActionResult Erreur() => View();
 }
