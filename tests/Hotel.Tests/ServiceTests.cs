@@ -1,4 +1,4 @@
-// ============================================================================================
+﻿// ============================================================================================
 //  Fichier      : tests/Hotel.Tests/ServiceTests.cs
 //  Responsable  : Reda
 //  Rôle         : Les 30 tests unitaires xUnit des règles métier, sur une base SQLite en mémoire.
@@ -308,8 +308,15 @@ public class RoomImageTests
 
         var db = NewDb();
         Assert.Equal(3, db.Users.Count());
-        Assert.Equal(5, db.RoomTypes.Count());
+        Assert.Equal(11, db.RoomTypes.Count());
+        Assert.Equal(36, db.Rooms.Count());
+        Assert.Equal(22, db.RoomTypeImages.Count());
         Assert.All(db.RoomTypeImages.ToList(), i => Assert.Equal("image/jpeg", i.ContentType));
         Assert.True(db.Reservations.Any());
+
+        // Un second démarrage ne crée aucun doublon.
+        await DbSeeder.InitializeAsync(NewDb());
+        Assert.Equal(11, NewDb().RoomTypes.Count());
+        Assert.Equal(36, NewDb().Rooms.Count());
     }
 }

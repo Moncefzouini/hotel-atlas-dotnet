@@ -1,4 +1,4 @@
-// ============================================================================================
+﻿// ============================================================================================
 //  Fichier      : Hotel.Core/Data/RoomImages.cs
 //  Responsable  : Moncef Zouini
 //  Rôle         : Photos réelles des chambres, embarquées dans la DLL (Resources/Rooms).
@@ -20,6 +20,12 @@ public static class RoomImages
         ["Chambre Familiale"] = ("family1", "family2"),
         ["Suite Junior"] = ("junior1", "junior2"),
         ["Suite Royale"] = ("royal1", "royal2"),
+        ["Chambre Twin"] = ("twin1", "twin2"),
+        ["Chambre Supérieure Vue Ville"] = ("superieure1", "superieure2"),
+        ["Chambre Deluxe Vue Mer"] = ("mer1", "mer2"),
+        ["Chambre Vue Piscine"] = ("piscine1", "piscine2"),
+        ["Suite Marocaine"] = ("riad1", "riad2"),
+        ["Suite Exécutive"] = ("executive1", "executive2"),
     };
 
     /// <summary>Illustration n° index (0 = principale) d'un type de chambre, ou null si le type n'en a pas.</summary>
