@@ -1,110 +1,55 @@
-﻿@inject Hotel.Core.Services.HotelInfo Hotel
-@{
-    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-    string Active(string c) => controller == c ? "active" : "";
-}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - @Hotel.Name</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - @InfosHotel.Nom</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Hotel.Web.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <header class="sticky-top">
-        <nav class="navbar navbar-expand-md navbar-dark bg-brand shadow-sm py-2">
-            <div class="container">
-                <a class="navbar-brand fw-bold d-flex align-items-center" asp-controller="Home" asp-action="Index">
-                    <span class="brand-logo">@Hotel.Name.Split(' ').Last()[0]</span>@Hotel.Name
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto ms-md-3 gap-md-1">
-                        <li class="nav-item"><a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Rooms")" asp-controller="Rooms" asp-action="Index">Chambres &amp; suites</a></li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item"><a class="nav-link @Active("Reservations")" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
-                        }
-                    </ul>
-                    <ul class="navbar-nav align-items-md-center gap-md-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle @Active("Account")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    👤 @User.Identity.Name
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">Mon profil</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
-                                    <li><hr class="dropdown-divider" /></li>
-                                    <li>
-                                        <form asp-controller="Account" asp-action="Logout" method="post">
-                                            <button type="submit" class="dropdown-item text-danger">Déconnexion</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a></li>
-                            <li class="nav-item"><a class="btn btn-gold ms-md-2 px-3" asp-controller="Account" asp-action="Register">Créer un compte</a></li>
-                        }
-                    </ul>
-                </div>
+    <nav class="navbar navbar-expand-md navbar-dark bg-brand">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">@InfosHotel.Nom</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Chambres" asp-action="Index">Chambres</a></li>
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
+                    }
+                </ul>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <form asp-controller="Compte" asp-action="Deconnexion" method="post" class="d-flex align-items-center gap-2">
+                        <span class="text-white-50">@User.Identity.Name</span>
+                        <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="nav-link text-white me-3" asp-controller="Compte" asp-action="Connexion">Connexion</a>
+                    <a class="btn btn-gold" asp-controller="Compte" asp-action="Inscription">Créer un compte</a>
+                }
             </div>
-        </nav>
-    </header>
+        </div>
+    </nav>
 
-    <main role="main" class="flex-grow-1">
-        @if (TempData["Success"] is string ok)
-        {
-            <div class="container mt-3"><div class="alert alert-success alert-dismissible fade show shadow-sm border-0">✅ @ok
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div></div>
-        }
-        @if (TempData["Error"] is string err)
-        {
-            <div class="container mt-3"><div class="alert alert-danger alert-dismissible fade show shadow-sm border-0">⚠️ @err
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div></div>
-        }
+    <main class="flex-grow-1">
         @RenderBody()
     </main>
 
-    <footer class="bg-dark text-light pt-5 pb-4 mt-5">
-        <div class="container">
-            <div class="row g-4 small">
-                <div class="col-md-5">
-                    <div class="fw-bold fs-5 mb-2"><span class="brand-logo">@Hotel.Name.Split(' ').Last()[0]</span>@Hotel.Name</div>
-                    <p class="text-white-50 mb-0">Un séjour confortable au cœur de la ville. Réservation en ligne, confirmation immédiate et bon de réservation avec QR code.</p>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="fw-semibold mb-2">Navigation</div>
-                    <ul class="list-unstyled mb-0">
-                        <li><a asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        <li><a asp-controller="Rooms" asp-action="Index">Chambres &amp; suites</a></li>
-                        <li><a asp-controller="Reservations" asp-action="Index">Mes réservations</a></li>
-                    </ul>
-                </div>
-                <div class="col-6 col-md-4">
-                    <div class="fw-semibold mb-2">Contact</div>
-                    <div class="text-white-50">📍 @Hotel.Address<br />📞 @Hotel.Phone<br />✉️ @Hotel.Email</div>
-                </div>
-            </div>
-            <hr class="border-secondary my-4" />
-            <div class="text-white-50 small">&copy; @DateTime.Today.Year @Hotel.Name — Tous droits réservés.</div>
+    <footer class="bg-brand text-white-50 py-4 mt-5">
+        <div class="container small">
+            @InfosHotel.Nom · @InfosHotel.Adresse · @InfosHotel.Telephone · @InfosHotel.Email
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

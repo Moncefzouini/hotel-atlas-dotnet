@@ -1,0 +1,57 @@
+<UserControl x:Class="Hotel.Admin.Pages.ReservationsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Page_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Réservations" Style="{StaticResource Titre}"/>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Label Content="Rechercher :"/>
+            <TextBox x:Name="txtRecherche" Width="200" Margin="0,0,12,0" TextChanged="Recherche_TextChanged"/>
+            <Label Content="Statut :"/>
+            <ComboBox x:Name="cmbStatut" Width="140" Margin="0,0,12,0" SelectionChanged="Statut_SelectionChanged"/>
+            <Button Content="＋ Nouvelle réservation" Style="{StaticResource Principal}" Click="Nouvelle_Click"/>
+            <Button Content="Exporter CSV" Click="Exporter_Click"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="✔ Confirmer" Click="Confirmer_Click"/>
+            <Button Content="→ Arrivée" Click="Arrivee_Click"/>
+            <Button Content="← Départ" Click="Depart_Click"/>
+            <Button Content="✖ Annuler" Style="{StaticResource Danger}" Click="Annuler_Click"/>
+            <Button Content="💳 Paiement" Click="Paiement_Click"/>
+            <Button Content="📄 Bon PDF" Click="Pdf_Click"/>
+            <Button Content="✉ Renvoyer l'e-mail" Click="Email_Click"/>
+        </StackPanel>
+
+        <DataGrid x:Name="grille">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Statut}" Value="En attente">
+                            <Setter Property="Foreground" Value="#B45309"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Statut}" Value="Annulée">
+                            <Setter Property="Foreground" Value="Gray"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Statut}" Value="En séjour">
+                            <Setter Property="Foreground" Value="#2E7D32"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="130"/>
+                <DataGridTextColumn Header="Client" Binding="{Binding NomClient}" Width="2*"/>
+                <DataGridTextColumn Header="Chambre" Binding="{Binding NumeroChambre}" Width="75"/>
+                <DataGridTextColumn Header="Arrivée" Binding="{Binding DateArrivee, StringFormat=dd/MM/yyyy}" Width="90"/>
+                <DataGridTextColumn Header="Départ" Binding="{Binding DateDepart, StringFormat=dd/MM/yyyy}" Width="90"/>
+                <DataGridTextColumn Header="Nuits" Binding="{Binding Nuits}" Width="55"/>
+                <DataGridTextColumn Header="Montant" Binding="{Binding Montant, StringFormat=N2}" Width="95"/>
+                <DataGridTextColumn Header="Reste" Binding="{Binding Reste, StringFormat=N2}" Width="95"/>
+                <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="95"/>
+                <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="75"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

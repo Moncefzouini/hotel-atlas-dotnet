@@ -1,0 +1,90 @@
+namespace Hotel.Core.Donnees;
+
+public static class ScriptBase
+{
+    public const string CreationTables = @"
+IF OBJECT_ID('TypeChambre') IS NULL
+CREATE TABLE TypeChambre (
+    Id INT IDENTITY PRIMARY KEY,
+    Nom NVARCHAR(80) NOT NULL UNIQUE,
+    Description NVARCHAR(500) NOT NULL DEFAULT '',
+    Capacite INT NOT NULL,
+    Superficie INT NOT NULL,
+    PrixNuit DECIMAL(10,2) NOT NULL,
+    Equipements NVARCHAR(300) NOT NULL DEFAULT '',
+    Image NVARCHAR(50) NOT NULL DEFAULT ''
+);
+
+IF OBJECT_ID('Chambre') IS NULL
+CREATE TABLE Chambre (
+    Id INT IDENTITY PRIMARY KEY,
+    Numero NVARCHAR(10) NOT NULL UNIQUE,
+    Etage INT NOT NULL,
+    TypeChambreId INT NOT NULL REFERENCES TypeChambre(Id),
+    Statut NVARCHAR(20) NOT NULL DEFAULT 'Disponible',
+    Notes NVARCHAR(200) NOT NULL DEFAULT ''
+);
+
+IF OBJECT_ID('Client') IS NULL
+CREATE TABLE Client (
+    Id INT IDENTITY PRIMARY KEY,
+    Prenom NVARCHAR(50) NOT NULL,
+    Nom NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NOT NULL UNIQUE,
+    Telephone NVARCHAR(30) NOT NULL DEFAULT '',
+    Ville NVARCHAR(50) NOT NULL DEFAULT '',
+    Nationalite NVARCHAR(50) NOT NULL DEFAULT '',
+    PieceIdentite NVARCHAR(30) NOT NULL DEFAULT '',
+    MotDePasseHash NVARCHAR(100) NULL,
+    DateCreation DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+IF OBJECT_ID('Employe') IS NULL
+CREATE TABLE Employe (
+    Id INT IDENTITY PRIMARY KEY,
+    Prenom NVARCHAR(50) NOT NULL,
+    Nom NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(100) NOT NULL,
+    Telephone NVARCHAR(30) NOT NULL DEFAULT '',
+    Identifiant NVARCHAR(30) NOT NULL UNIQUE,
+    MotDePasseHash NVARCHAR(100) NOT NULL,
+    Role NVARCHAR(20) NOT NULL,
+    Actif BIT NOT NULL DEFAULT 1,
+    DerniereConnexion DATETIME NULL
+);
+
+IF OBJECT_ID('Reservation') IS NULL
+CREATE TABLE Reservation (
+    Id INT IDENTITY PRIMARY KEY,
+    Reference NVARCHAR(20) NOT NULL UNIQUE,
+    ClientId INT NOT NULL REFERENCES Client(Id),
+    ChambreId INT NOT NULL REFERENCES Chambre(Id),
+    DateArrivee DATE NOT NULL,
+    DateDepart DATE NOT NULL,
+    NbPersonnes INT NOT NULL,
+    Montant DECIMAL(10,2) NOT NULL,
+    Statut NVARCHAR(20) NOT NULL,
+    Origine NVARCHAR(20) NOT NULL,
+    Notes NVARCHAR(500) NOT NULL DEFAULT '',
+    DateCreation DATETIME NOT NULL DEFAULT GETDATE()
+);
+
+IF OBJECT_ID('Paiement') IS NULL
+CREATE TABLE Paiement (
+    Id INT IDENTITY PRIMARY KEY,
+    ReservationId INT NOT NULL REFERENCES Reservation(Id) ON DELETE CASCADE,
+    Montant DECIMAL(10,2) NOT NULL,
+    Mode NVARCHAR(20) NOT NULL,
+    DatePaiement DATETIME NOT NULL DEFAULT GETDATE(),
+    Notes NVARCHAR(200) NOT NULL DEFAULT ''
+);
+
+IF OBJECT_ID('Journal') IS NULL
+CREATE TABLE Journal (
+    Id INT IDENTITY PRIMARY KEY,
+    Date DATETIME NOT NULL DEFAULT GETDATE(),
+    Niveau NVARCHAR(15) NOT NULL,
+    Application NVARCHAR(10) NOT NULL,
+    Message NVARCHAR(1000) NOT NULL
+);";
+}

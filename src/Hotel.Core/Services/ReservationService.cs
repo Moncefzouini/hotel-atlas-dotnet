@@ -1,185 +1,118 @@
-using System.Security.Cryptography;
-using Hotel.Core.Data;
-using Hotel.Core.Entities;
-using Microsoft.EntityFrameworkCore;
-using Serilog;
+using Hotel.Core.Donnees;
+using Hotel.Core.Modeles;
 
 namespace Hotel.Core.Services;
 
-public class BusinessException(string message) : Exception(message);
-
-public record RoomTypeOffer(RoomType RoomType, int AvailableRooms, decimal TotalPrice, int Nights);
-
-public class ReservationService(HotelDbContext db)
+public class ReservationService
 {
-    private static readonly ILogger Log = Serilog.Log.ForContext<ReservationService>();
+    private readonly ReservationDepot reservations = new ReservationDepot();
+    private readonly ChambreDepot chambres = new ChambreDepot();
+    private readonly PaiementDepot paiements = new PaiementDepot();
 
-    public static readonly ReservationStatus[] BlockingStatuses =
-        { ReservationStatus.EnAttente, ReservationStatus.Confirmee, ReservationStatus.Arrivee };
-
-    public static void ValidateDates(DateTime checkIn, DateTime checkOut, bool allowPast = false)
+    public static decimal CalculerMontant(decimal prixNuit, DateTime arrivee, DateTime depart)
     {
-        if (checkOut.Date <= checkIn.Date)
-            throw new BusinessException("La date de départ doit être postérieure à la date d'arrivée.");
-        if (!allowPast && checkIn.Date < DateTime.Today)
-            throw new BusinessException("La date d'arrivée ne peut pas être dans le passé.");
-        if ((checkOut.Date - checkIn.Date).TotalDays > 60)
-            throw new BusinessException("Un séjour ne peut pas dépasser 60 nuits.");
+        int nuits = (depart.Date - arrivee.Date).Days;
+        if (nuits <= 0) throw new RegleMetierException("La date de départ doit être après la date d'arrivée.");
+        return prixNuit * nuits;
     }
 
-    public Task<bool> IsRoomAvailableAsync(int roomId, DateTime checkIn, DateTime checkOut, int? excludeReservationId = null) =>
-        AvailableRoomsQuery(checkIn, checkOut, excludeReservationId: excludeReservationId).AnyAsync(r => r.Id == roomId);
-
-    public IQueryable<Room> AvailableRoomsQuery(DateTime checkIn, DateTime checkOut, int guests = 1,
-        int? roomTypeId = null, int? excludeReservationId = null)
+    public static void VerifierDates(DateTime arrivee, DateTime depart)
     {
-        var inD = checkIn.Date; var outD = checkOut.Date;
-        var q = db.Rooms.Include(r => r.RoomType).Where(r => r.Status == RoomStatus.Disponible
-            && r.RoomType!.Capacity >= guests
-            && !r.Reservations.Any(x => x.Id != excludeReservationId && BlockingStatuses.Contains(x.Status)
-                                        && x.CheckIn < outD && inD < x.CheckOut));
-        if (roomTypeId.HasValue) q = q.Where(r => r.RoomTypeId == roomTypeId.Value);
-        return q.OrderBy(r => r.Number);
+        if (arrivee.Date < DateTime.Today) throw new RegleMetierException("La date d'arrivée est déjà passée.");
+        if (depart.Date <= arrivee.Date) throw new RegleMetierException("La date de départ doit être après la date d'arrivée.");
+        if ((depart.Date - arrivee.Date).Days > 30) throw new RegleMetierException("Un séjour ne peut pas dépasser 30 nuits.");
     }
 
-    public Task<List<Room>> GetAvailableRoomsAsync(DateTime checkIn, DateTime checkOut, int guests = 1,
-        int? roomTypeId = null, int? excludeReservationId = null) =>
-        AvailableRoomsQuery(checkIn, checkOut, guests, roomTypeId, excludeReservationId).ToListAsync();
-
-    public async Task<List<RoomTypeOffer>> GetOffersAsync(DateTime checkIn, DateTime checkOut, int guests)
+    public static string NouvelleReference()
     {
-        var free = await AvailableRoomsQuery(checkIn, checkOut, guests)
-            .GroupBy(r => r.RoomTypeId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
-        var ids = free.Select(f => f.Key).ToList();
-        var types = await db.RoomTypes.Include(t => t.SeasonalRates)
-            .Where(t => ids.Contains(t.Id)).AsNoTracking().ToListAsync();
-        var nights = (checkOut.Date - checkIn.Date).Days;
-        return types.Select(t => new RoomTypeOffer(t, free.First(f => f.Key == t.Id).Count,
-                PricingService.Total(t, checkIn, checkOut), nights))
-            .OrderBy(o => o.TotalPrice).ToList();
-    }
-
-    public static string NewReference()
-    {
-        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        var suffix = new string(Enumerable.Range(0, 5).Select(_ => chars[RandomNumberGenerator.GetInt32(chars.Length)]).ToArray());
-        return $"RES-{DateTime.Now:yyMMdd}-{suffix}";
-    }
-
-    public async Task<Reservation> CreateAsync(int clientId, int roomId, DateTime checkIn, DateTime checkOut,
-        int adults, int children, ReservationSource source, int? userId = null, string? notes = null,
-        bool allowPastDates = false)
-    {
-        ValidateDates(checkIn, checkOut, allowPastDates);
-        if (adults < 1) throw new BusinessException("Au moins un adulte est requis.");
-
-        var room = await db.Rooms.Include(r => r.RoomType).ThenInclude(t => t!.SeasonalRates)
-                       .FirstOrDefaultAsync(r => r.Id == roomId)
-                   ?? throw new BusinessException("Chambre introuvable.");
-        if (adults + children > room.RoomType!.Capacity)
-            throw new BusinessException($"La chambre {room.Number} accepte au maximum {room.RoomType.Capacity} personnes.");
-        if (!await db.Clients.AnyAsync(c => c.Id == clientId))
-            throw new BusinessException("Client introuvable.");
-        if (!await IsRoomAvailableAsync(roomId, checkIn, checkOut))
-            throw new BusinessException($"La chambre {room.Number} n'est pas disponible sur cette période.");
-
-        var reservation = new Reservation
+        const string lettres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        string code = "";
+        for (int i = 0; i < 5; i++)
         {
-            Reference = NewReference(),
-            ClientId = clientId,
-            RoomId = roomId,
-            CheckIn = checkIn.Date,
-            CheckOut = checkOut.Date,
-            Adults = adults,
-            Children = children,
-            TotalAmount = PricingService.Total(room.RoomType, checkIn, checkOut),
-            Source = source,
-            Status = source == ReservationSource.EnLigne ? ReservationStatus.Confirmee : ReservationStatus.EnAttente,
-            CreatedByUserId = userId,
-            Notes = notes
-        };
-        db.Reservations.Add(reservation);
-        await db.SaveChangesAsync();
-        Log.Information("Réservation {Reference} créée ({Source}) pour client {ClientId}, chambre {Room}, {In:d} → {Out:d}, {Total}",
-            reservation.Reference, source, clientId, room.Number, checkIn, checkOut, reservation.TotalAmount);
+            code += lettres[Random.Shared.Next(lettres.Length)];
+        }
+        return "RES-" + DateTime.Now.ToString("yyMMdd") + "-" + code;
+    }
+
+    public static bool TransitionAutorisee(string actuel, string nouveau)
+    {
+        if (actuel == Reservation.EnAttente) return nouveau == Reservation.Confirmee || nouveau == Reservation.Annulee;
+        if (actuel == Reservation.Confirmee) return nouveau == Reservation.EnSejour || nouveau == Reservation.Annulee;
+        if (actuel == Reservation.EnSejour) return nouveau == Reservation.Terminee;
+        return false;
+    }
+
+    public List<Chambre> ChambresLibres(DateTime arrivee, DateTime depart, int nbPersonnes)
+    {
+        VerifierDates(arrivee, depart);
+        return chambres.ListerLibres(arrivee, depart, nbPersonnes);
+    }
+
+    public Chambre? ChambreLibreDuType(int typeChambreId, DateTime arrivee, DateTime depart, int nbPersonnes)
+    {
+        foreach (Chambre chambre in ChambresLibres(arrivee, depart, nbPersonnes))
+        {
+            if (chambre.TypeChambreId == typeChambreId) return chambre;
+        }
+        return null;
+    }
+
+    public Reservation Creer(int clientId, int chambreId, DateTime arrivee, DateTime depart, int nbPersonnes, string origine, string notes)
+    {
+        VerifierDates(arrivee, depart);
+        Chambre chambre = chambres.Trouver(chambreId) ?? throw new RegleMetierException("Chambre introuvable.");
+        if (nbPersonnes < 1 || nbPersonnes > chambre.Capacite)
+            throw new RegleMetierException("Cette chambre accueille au maximum " + chambre.Capacite + " personne(s).");
+
+        bool libre = false;
+        foreach (Chambre c in chambres.ListerLibres(arrivee, depart, nbPersonnes))
+        {
+            if (c.Id == chambreId) libre = true;
+        }
+        if (!libre) throw new RegleMetierException("La chambre " + chambre.Numero + " n'est pas libre à ces dates.");
+
+        Reservation reservation = new Reservation();
+        reservation.Reference = NouvelleReference();
+        reservation.ClientId = clientId;
+        reservation.ChambreId = chambreId;
+        reservation.DateArrivee = arrivee.Date;
+        reservation.DateDepart = depart.Date;
+        reservation.NbPersonnes = nbPersonnes;
+        reservation.Montant = CalculerMontant(chambre.PrixNuit, arrivee, depart);
+        reservation.Statut = Reservation.EnAttente;
+        reservation.Origine = origine;
+        reservation.Notes = notes;
+        reservations.Ajouter(reservation);
+        return reservations.Trouver(reservation.Id)!;
+    }
+
+    public Reservation ChangerStatut(int reservationId, string nouveau)
+    {
+        Reservation reservation = reservations.Trouver(reservationId) ?? throw new RegleMetierException("Réservation introuvable.");
+        if (!TransitionAutorisee(reservation.Statut, nouveau))
+            throw new RegleMetierException("Impossible de passer de « " + reservation.Statut + " » à « " + nouveau + " ».");
+        if (nouveau == Reservation.Terminee && reservation.Reste > 0)
+            throw new RegleMetierException("Départ impossible : il reste " + reservation.Reste.ToString("N2") + " " + InfosHotel.Devise + " à payer.");
+
+        reservation.Statut = nouveau;
+        reservations.Modifier(reservation);
         return reservation;
     }
 
-    public async Task<Reservation> UpdateAsync(int id, int roomId, DateTime checkIn, DateTime checkOut,
-        int adults, int children, string? notes)
+    public Paiement AjouterPaiement(int reservationId, decimal montant, string mode, string notes)
     {
-        var res = await db.Reservations.FirstOrDefaultAsync(r => r.Id == id)
-                  ?? throw new BusinessException("Réservation introuvable.");
-        if (res.Status is ReservationStatus.Annulee or ReservationStatus.Partie)
-            throw new BusinessException("Une réservation annulée ou terminée ne peut plus être modifiée.");
-        ValidateDates(checkIn, checkOut, allowPast: true);
-        var room = await db.Rooms.Include(r => r.RoomType).ThenInclude(t => t!.SeasonalRates)
-                       .FirstAsync(r => r.Id == roomId);
-        if (adults + children > room.RoomType!.Capacity)
-            throw new BusinessException($"La chambre {room.Number} accepte au maximum {room.RoomType.Capacity} personnes.");
-        if (!await IsRoomAvailableAsync(roomId, checkIn, checkOut, id))
-            throw new BusinessException($"La chambre {room.Number} n'est pas disponible sur cette période.");
+        Reservation reservation = reservations.Trouver(reservationId) ?? throw new RegleMetierException("Réservation introuvable.");
+        if (reservation.Statut == Reservation.Annulee) throw new RegleMetierException("Cette réservation est annulée.");
+        if (montant <= 0) throw new RegleMetierException("Le montant doit être positif.");
+        if (montant > reservation.Reste)
+            throw new RegleMetierException("Le montant dépasse le reste à payer (" + reservation.Reste.ToString("N2") + ").");
 
-        res.RoomId = roomId;
-        res.CheckIn = checkIn.Date;
-        res.CheckOut = checkOut.Date;
-        res.Adults = adults;
-        res.Children = children;
-        res.Notes = notes;
-        res.TotalAmount = PricingService.Total(room.RoomType, checkIn, checkOut);
-        await db.SaveChangesAsync();
-        Log.Information("Réservation {Reference} modifiée", res.Reference);
-        return res;
-    }
-
-    public static bool CanTransition(ReservationStatus from, ReservationStatus to) => (from, to) switch
-    {
-        (ReservationStatus.EnAttente, ReservationStatus.Confirmee) => true,
-        (ReservationStatus.EnAttente, ReservationStatus.Annulee) => true,
-        (ReservationStatus.Confirmee, ReservationStatus.Arrivee) => true,
-        (ReservationStatus.Confirmee, ReservationStatus.Annulee) => true,
-        (ReservationStatus.Arrivee, ReservationStatus.Partie) => true,
-        _ => false
-    };
-
-    public async Task<Reservation> ChangeStatusAsync(int id, ReservationStatus newStatus)
-    {
-        var res = await db.Reservations.FirstOrDefaultAsync(r => r.Id == id)
-                  ?? throw new BusinessException("Réservation introuvable.");
-        if (!CanTransition(res.Status, newStatus))
-            throw new BusinessException($"Passage du statut « {res.Status} » à « {newStatus} » impossible.");
-        if (newStatus == ReservationStatus.Arrivee && res.CheckIn.Date > DateTime.Today)
-            throw new BusinessException("Le check-in n'est possible qu'à partir de la date d'arrivée.");
-        var old = res.Status;
-        res.Status = newStatus;
-        await db.SaveChangesAsync();
-        Log.Information("Réservation {Reference} : {Old} → {New}", res.Reference, old, newStatus);
-        return res;
-    }
-
-    public Task<Reservation?> GetFullAsync(int id) =>
-        db.Reservations.Include(r => r.Client).Include(r => r.Room).ThenInclude(r => r!.RoomType)
-            .ThenInclude(t => t!.SeasonalRates)
-            .Include(r => r.Payments).AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
-
-    public async Task<Payment> AddPaymentAsync(int reservationId, decimal amount, PaymentMethod method,
-        string? transactionRef = null, string? notes = null, DateTime? paidAt = null)
-    {
-        if (amount == 0) throw new BusinessException("Le montant doit être différent de zéro.");
-        var res = await db.Reservations.Include(r => r.Payments).FirstOrDefaultAsync(r => r.Id == reservationId)
-                  ?? throw new BusinessException("Réservation introuvable.");
-        if (res.Status == ReservationStatus.Annulee && amount > 0)
-            throw new BusinessException("Impossible d'encaisser un paiement sur une réservation annulée.");
-        if (amount > res.Balance + 0.001m)
-            throw new BusinessException($"Le montant dépasse le reste à payer ({res.Balance:N2}).");
-        var p = new Payment
-        {
-            ReservationId = reservationId, Amount = amount, Method = method,
-            TransactionRef = transactionRef, Notes = notes, PaidAt = paidAt ?? DateTime.Now
-        };
-        db.Payments.Add(p);
-        await db.SaveChangesAsync();
-        Log.Information("Paiement de {Amount} ({Method}) enregistré pour {Reference}", amount, method, res.Reference);
-        return p;
+        Paiement paiement = new Paiement();
+        paiement.ReservationId = reservationId;
+        paiement.Montant = montant;
+        paiement.Mode = mode;
+        paiement.Notes = notes;
+        paiements.Ajouter(paiement);
+        return paiement;
     }
 }

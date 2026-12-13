@@ -1,0 +1,22 @@
+<UserControl x:Class="Hotel.Admin.Pages.EmployesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Employés" Style="{StaticResource Titre}"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="＋ Ajouter" Style="{StaticResource Principal}" Click="Ajouter_Click"/>
+            <Button Content="Modifier" Click="Modifier_Click"/>
+            <Button Content="Supprimer" Style="{StaticResource Danger}" Click="Supprimer_Click"/>
+        </StackPanel>
+        <DataGrid x:Name="grille" MouseDoubleClick="Modifier_Click">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Identifiant" Binding="{Binding Identifiant}" Width="*"/>
+                <DataGridTextColumn Header="Nom complet" Binding="{Binding NomComplet}" Width="2*"/>
+                <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*"/>
+                <DataGridTextColumn Header="Rôle" Binding="{Binding Role}" Width="*"/>
+                <DataGridCheckBoxColumn Header="Actif" Binding="{Binding Actif}" Width="60"/>
+                <DataGridTextColumn Header="Dernière connexion" Binding="{Binding DerniereConnexion, StringFormat=dd/MM/yyyy HH:mm}" Width="140"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

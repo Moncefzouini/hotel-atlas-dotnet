@@ -1,0 +1,34 @@
+<Window x:Class="Hotel.Admin.Fenetres.ChambreWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chambre" Width="440" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" Background="{StaticResource Fond}">
+    <StackPanel Margin="20">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <Label Grid.Row="0" Content="Numéro *"/>
+            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Numero, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <Label Grid.Row="1" Content="Étage"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Etage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <Label Grid.Row="2" Content="Type *"/>
+            <ComboBox x:Name="cmbType" Grid.Row="2" Grid.Column="1" SelectedValuePath="Id"
+                      SelectedValue="{Binding TypeChambreId, Mode=TwoWay}"/>
+            <Label Grid.Row="3" Content="Statut"/>
+            <ComboBox x:Name="cmbStatut" Grid.Row="3" Grid.Column="1" SelectedItem="{Binding Statut, Mode=TwoWay}"/>
+            <Label Grid.Row="4" Content="Notes"/>
+            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Annuler" IsCancel="True"/>
+            <Button Content="Enregistrer" Style="{StaticResource Principal}" IsDefault="True" Margin="0" Click="Enregistrer_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

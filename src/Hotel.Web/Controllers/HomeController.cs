@@ -1,26 +1,19 @@
-using System.Diagnostics;
-using Hotel.Core.Data;
+using Hotel.Core.Donnees;
 using Hotel.Web.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Web.Controllers;
 
-public class HomeController(HotelDbContext db) : Controller
+public class HomeController : Controller
 {
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
     {
-        var types = await db.RoomTypes.AsNoTracking().OrderBy(t => t.BasePrice)
-            .Select(t => new HomeRoomTypeViewModel(t.Id, t.Name, t.Description, t.Capacity, t.BasePrice,
-                t.Images.Where(i => i.IsMain).Select(i => (int?)i.Id).FirstOrDefault()
-                ?? t.Images.Select(i => (int?)i.Id).FirstOrDefault()))
-            .ToListAsync();
-        return View(types);
+        ViewBag.Recherche = new RechercheModel();
+        return View(new TypeChambreDepot().Lister(""));
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error() =>
-        View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    public IActionResult Erreur()
+    {
+        return View();
+    }
 }
-
-public record HomeRoomTypeViewModel(int Id, string Name, string? Description, int Capacity, decimal BasePrice, int? ImageId);

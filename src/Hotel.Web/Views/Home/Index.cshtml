@@ -1,95 +1,24 @@
-@model List<Hotel.Web.Controllers.HomeRoomTypeViewModel>
-@inject Hotel.Core.Services.HotelInfo Hotel
+@model List<TypeChambre>
 @{
     ViewData["Title"] = "Accueil";
 }
 <section class="hero text-center">
     <div class="container">
-        <span class="eyebrow">★★★★ Hôtel au cœur de Casablanca</span>
-        <h1>Bienvenue à l'@Hotel.Name</h1>
-        <p class="lead mt-3">Réservez votre chambre en quelques clics et recevez immédiatement votre confirmation par e-mail, avec votre bon de réservation et son QR code.</p>
+        <h1>Bienvenue à l'@InfosHotel.Nom</h1>
+        <p class="lead">Réservez votre chambre à Casablanca en quelques clics.</p>
     </div>
 </section>
 
 <div class="container">
-    <div class="card shadow search-card">
-        <div class="card-body p-4">
-            <form asp-controller="Rooms" asp-action="Index" method="get" class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label">📅 Arrivée</label>
-                    <input type="date" name="CheckIn" class="form-control form-control-lg" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">📅 Départ</label>
-                    <input type="date" name="CheckOut" class="form-control form-control-lg" value="@DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")" required />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">👥 Voyageurs</label>
-                    <select name="Guests" class="form-select form-select-lg">
-                        @for (var i = 1; i <= 6; i++) { <option value="@i" selected="@(i == 2)">@i personne@(i > 1 ? "s" : "")</option> }
-                    </select>
-                </div>
-                <div class="col-md-3 d-grid">
-                    <button class="btn btn-gold btn-lg">Voir les disponibilités</button>
-                </div>
-            </form>
-        </div>
+    <div class="search-card">
+        <partial name="_Recherche" model="(RechercheModel)ViewBag.Recherche" />
     </div>
 
-    <section class="mt-5 pt-2">
-        <div class="d-flex justify-content-between align-items-end mb-3">
-            <div>
-                <h2 class="h3 section-title mb-1">Nos chambres et suites</h2>
-                <p class="section-sub mb-0">Du séjour d'affaires à l'escapade en famille.</p>
-            </div>
-            <a asp-controller="Rooms" asp-action="Index" class="btn btn-outline-secondary d-none d-md-inline-block">Tout voir →</a>
-        </div>
-        <div class="row g-4">
-            @foreach (var t in Model)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <a asp-controller="Rooms" asp-action="Details" asp-route-id="@t.Id" class="text-decoration-none text-reset">
-                        <div class="card room-card h-100 shadow-soft">
-                            <div class="img-wrap">
-                                @if (t.ImageId.HasValue)
-                                {
-                                    <img src="@Url.Action("Image", "Rooms", new { id = t.ImageId, v = 2 })" alt="@t.Name" loading="lazy" />
-                                }
-                                <span class="price-tag">@t.BasePrice.ToString("N0") @Hotel.Currency <small>/ nuit</small></span>
-                            </div>
-                            <div class="card-body">
-                                <h5 class="card-title mb-1">@t.Name</h5>
-                                <div class="mb-2"><span class="chip">👥 jusqu'à @t.Capacity pers.</span></div>
-                                <p class="card-text text-muted small mb-0">@t.Description</p>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            }
-        </div>
-    </section>
-
-    <section class="mt-5 pt-3">
-        <h2 class="h3 section-title text-center mb-1">Pourquoi réserver chez nous ?</h2>
-        <p class="section-sub text-center mb-4">Tout est pensé pour un séjour sans souci.</p>
-        <div class="row g-4">
-            <div class="col-md-3 col-sm-6"><div class="feature"><div class="feature-icon">⚡</div><h6 class="fw-bold">Confirmation immédiate</h6><p class="small text-muted mb-0">Votre bon de réservation PDF arrive par e-mail dès la réservation.</p></div></div>
-            <div class="col-md-3 col-sm-6"><div class="feature"><div class="feature-icon">🔄</div><h6 class="fw-bold">Annulation gratuite</h6><p class="small text-muted mb-0">Annulez en ligne jusqu'à 48 h avant votre arrivée.</p></div></div>
-            <div class="col-md-3 col-sm-6"><div class="feature"><div class="feature-icon">📱</div><h6 class="fw-bold">Check-in rapide</h6><p class="small text-muted mb-0">Présentez simplement votre QR code à la réception.</p></div></div>
-            <div class="col-md-3 col-sm-6"><div class="feature"><div class="feature-icon">💎</div><h6 class="fw-bold">Meilleur prix</h6><p class="small text-muted mb-0">Tarifs directs, sans frais de réservation.</p></div></div>
-        </div>
-    </section>
-
-    <section class="mt-5 pt-3">
-        <div class="card shadow-soft">
-            <div class="card-body p-4 p-md-5">
-                <h2 class="h4 section-title text-center mb-4">Réserver en 3 étapes</h2>
-                <div class="row text-center g-4">
-                    <div class="col-md-4"><div class="step-num">1</div><h6 class="fw-bold">Choisissez vos dates</h6><p class="small text-muted mb-0">Les chambres disponibles et le prix exact s'affichent.</p></div>
-                    <div class="col-md-4"><div class="step-num">2</div><h6 class="fw-bold">Sélectionnez une chambre</h6><p class="small text-muted mb-0">Comparez les types, les équipements et les tarifs.</p></div>
-                    <div class="col-md-4"><div class="step-num">3</div><h6 class="fw-bold">Confirmez</h6><p class="small text-muted mb-0">Recevez votre bon avec QR code par e-mail.</p></div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <h2 class="section-title mt-5 mb-3">Nos chambres et suites</h2>
+    <div class="row g-4">
+        @foreach (TypeChambre type in Model)
+        {
+            <partial name="_CarteType" model="type" />
+        }
+    </div>
 </div>

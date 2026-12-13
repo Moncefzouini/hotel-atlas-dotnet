@@ -1,0 +1,33 @@
+<Window x:Class="Hotel.Admin.Fenetres.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hôtel Atlas — Back-office" Width="1250" Height="760" MinWidth="1000" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fond}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0" Background="{StaticResource Marine}">
+            <StackPanel DockPanel.Dock="Top" Margin="20,20,20,25">
+                <TextBlock Text="Hôtel Atlas" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                <TextBlock x:Name="txtEmploye" Foreground="{StaticResource Or}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,15">
+                <Button Content="⎋  Déconnexion" Style="{StaticResource Menu}" Click="Deconnexion_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <Button Content="📊  Tableau de bord" Style="{StaticResource Menu}" Click="TableauBord_Click"/>
+                <Button Content="📅  Réservations" Style="{StaticResource Menu}" Click="Reservations_Click"/>
+                <Button Content="🛏  Chambres" Style="{StaticResource Menu}" Click="Chambres_Click"/>
+                <Button Content="🏷  Types de chambres" Style="{StaticResource Menu}" Click="Types_Click"/>
+                <Button Content="👥  Clients" Style="{StaticResource Menu}" Click="Clients_Click"/>
+                <Button Content="💳  Paiements" Style="{StaticResource Menu}" Click="Paiements_Click"/>
+                <Button x:Name="btnEmployes" Content="🔑  Employés" Style="{StaticResource Menu}" Click="Employes_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ContentControl x:Name="zoneContenu" Grid.Column="1" Margin="25"/>
+    </Grid>
+</Window>

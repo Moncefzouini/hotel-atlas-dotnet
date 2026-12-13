@@ -1,0 +1,34 @@
+@model RechercheModel
+@{
+    ViewData["Title"] = "Réserver";
+    TypeChambre type = (TypeChambre)ViewBag.Type;
+}
+<div class="container py-4" style="max-width: 720px">
+    <h1 class="section-title mb-3">Votre réservation</h1>
+
+    <div class="card shadow-soft p-4">
+        <h4>@type.Nom</h4>
+        <p class="mb-1">Du <b>@Model.DateArrivee.ToString("dd/MM/yyyy")</b> au <b>@Model.DateDepart.ToString("dd/MM/yyyy")</b>
+            · @Model.NbPersonnes personne(s)</p>
+        <p class="text-muted">@type.PrixNuit.ToString("N0") @InfosHotel.Devise par nuit</p>
+
+        @if (ViewBag.Erreur != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Erreur</div>
+            <a class="btn btn-outline-secondary" asp-controller="Chambres" asp-action="Details" asp-route-id="@type.Id">Changer les dates</a>
+        }
+        else
+        {
+            <p class="price">Total : @(((decimal)ViewBag.Total).ToString("N2")) @InfosHotel.Devise</p>
+            <form asp-action="Reserver" method="post">
+                <input type="hidden" name="typeId" value="@type.Id" />
+                <input type="hidden" asp-for="DateArrivee" />
+                <input type="hidden" asp-for="DateDepart" />
+                <input type="hidden" asp-for="NbPersonnes" />
+                <label class="form-label">Une demande particulière ?</label>
+                <textarea name="notes" class="form-control mb-3" rows="2"></textarea>
+                <button type="submit" class="btn btn-gold">Envoyer ma demande de réservation</button>
+            </form>
+        }
+    </div>
+</div>

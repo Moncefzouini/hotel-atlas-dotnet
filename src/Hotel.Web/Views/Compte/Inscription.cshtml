@@ -1,0 +1,49 @@
+@model InscriptionModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+<div class="container py-5">
+    <div class="card shadow-soft mx-auto p-4" style="max-width: 620px">
+        <h1 class="section-title h3 mb-3">Créer un compte</h1>
+        <form asp-action="Inscription" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prenom" class="form-label">Prénom</label>
+                    <input asp-for="Prenom" class="form-control" />
+                    <span asp-validation-for="Prenom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nom" class="form-label">Nom</label>
+                    <input asp-for="Nom" class="form-control" />
+                    <span asp-validation-for="Nom" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">E-mail</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telephone" class="form-label">Téléphone</label>
+                    <input asp-for="Telephone" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Ville" class="form-label">Ville</label>
+                    <input asp-for="Ville" class="form-control" />
+                </div>
+                <div class="col-md-6"></div>
+                <div class="col-md-6">
+                    <label asp-for="MotDePasse" class="form-label">Mot de passe</label>
+                    <input asp-for="MotDePasse" class="form-control" />
+                    <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Confirmation" class="form-label">Confirmation</label>
+                    <input asp-for="Confirmation" class="form-control" />
+                    <span asp-validation-for="Confirmation" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-gold w-100 mt-4">Créer mon compte</button>
+        </form>
+    </div>
+</div>

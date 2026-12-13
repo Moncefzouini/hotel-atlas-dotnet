@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Paramètres SMTP locaux (mot de passe) : jamais sur GitHub
+appsettings.Local.json

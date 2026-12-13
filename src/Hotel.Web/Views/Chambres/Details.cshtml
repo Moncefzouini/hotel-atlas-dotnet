@@ -1,0 +1,36 @@
+@model TypeChambre
+@{
+    ViewData["Title"] = Model.Nom;
+    RechercheModel recherche = (RechercheModel)ViewBag.Recherche;
+}
+<div class="container py-4">
+    <a asp-action="Index">← Toutes les chambres</a>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-7">
+            <img src="~/images/@Model.Image" alt="@Model.Nom" class="img-fluid rounded shadow-soft" />
+        </div>
+        <div class="col-lg-5">
+            <h1 class="section-title">@Model.Nom</h1>
+            <p class="text-muted">@Model.Capacite personne(s) · @Model.Superficie m²</p>
+            <p>@Model.Description</p>
+            <p>
+                @foreach (string equipement in Model.Equipements.Split(','))
+                {
+                    <span class="chip">@equipement.Trim()</span>
+                }
+            </p>
+            <p class="price">@Model.PrixNuit.ToString("N0") @InfosHotel.Devise / nuit</p>
+
+            <form asp-controller="Reservations" asp-action="Reserver" method="get" class="card shadow-soft p-3">
+                <input type="hidden" name="typeId" value="@Model.Id" />
+                <label class="form-label">Arrivée</label>
+                <input type="date" name="DateArrivee" value="@recherche.DateArrivee.ToString("yyyy-MM-dd")" class="form-control mb-2" />
+                <label class="form-label">Départ</label>
+                <input type="date" name="DateDepart" value="@recherche.DateDepart.ToString("yyyy-MM-dd")" class="form-control mb-2" />
+                <label class="form-label">Personnes</label>
+                <input type="number" name="NbPersonnes" value="@recherche.NbPersonnes" min="1" max="@Model.Capacite" class="form-control mb-3" />
+                <button type="submit" class="btn btn-gold">Réserver cette chambre</button>
+            </form>
+        </div>
+    </div>
+</div>

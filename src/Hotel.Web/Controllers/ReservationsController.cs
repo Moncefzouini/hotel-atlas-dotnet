@@ -1,147 +1,94 @@
-using Hotel.Core.Common;
-using Hotel.Core.Data;
-using Hotel.Core.Entities;
+using System.Security.Claims;
+using Hotel.Core.Donnees;
+using Hotel.Core.Modeles;
 using Hotel.Core.Services;
-using Hotel.Web.Infrastructure;
 using Hotel.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Web.Controllers;
 
 [Authorize]
-public class ReservationsController(HotelDbContext db, ReservationService service, EmailQueue emails,
-    HotelInfo hotel, ILogger<ReservationsController> log) : Controller
+public class ReservationsController : Controller
 {
-    private const int PageSize = 8;
+    private readonly ReservationDepot reservations = new ReservationDepot();
+    private readonly ReservationService service = new ReservationService();
 
-    public async Task<IActionResult> Index(MyReservationsViewModel vm)
+    private int ClientId
     {
-        var q = db.Reservations.Include(r => r.Room).ThenInclude(r => r!.RoomType).Include(r => r.Payments)
-            .Where(r => r.ClientId == User.ClientId()).AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(vm.Q))
-            q = q.Where(r => r.Reference.Contains(vm.Q) || r.Room!.RoomType!.Name.Contains(vm.Q));
-        if (vm.Status.HasValue) q = q.Where(r => r.Status == vm.Status);
-        q = vm.Sort switch
-        {
-            "checkin" => q.OrderBy(r => r.CheckIn),
-            "amount" => q.OrderByDescending(r => r.TotalAmount),
-            "created" => q.OrderByDescending(r => r.CreatedAt),
-            _ => q.OrderByDescending(r => r.CheckIn)
-        };
-        vm.Results = await q.ToPagedAsync(vm.Page, PageSize);
-        return View(vm);
+        get { return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!); }
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Book(int roomTypeId, DateTime? checkIn, DateTime? checkOut, int guests = 2)
+    public IActionResult Index()
     {
-        var vm = new BookViewModel
-        {
-            RoomTypeId = roomTypeId,
-            CheckIn = checkIn ?? DateTime.Today.AddDays(1),
-            CheckOut = checkOut ?? DateTime.Today.AddDays(3),
-            Adults = Math.Max(1, guests)
-        };
-        return await FillBookView(vm);
+        return View(reservations.ListerPourClient(ClientId));
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(BookViewModel vm, string? cmd)
+    public IActionResult Reserver(int typeId, RechercheModel recherche)
     {
-        if (cmd == "recalc" || !ModelState.IsValid) { ModelState.Clear(); return await FillBookView(vm); }
+        TypeChambre? type = new TypeChambreDepot().Trouver(typeId);
+        if (type == null) return NotFound();
+
+        ViewBag.Type = type;
         try
         {
-            ReservationService.ValidateDates(vm.CheckIn, vm.CheckOut);
-            var rooms = await service.GetAvailableRoomsAsync(vm.CheckIn, vm.CheckOut, vm.Adults + vm.Children, vm.RoomTypeId);
-            if (rooms.Count == 0)
-                throw new BusinessException("Désolé, plus aucune chambre de ce type n'est disponible sur ces dates.");
-
-            var reservation = await service.CreateAsync(User.ClientId(), rooms[0].Id, vm.CheckIn, vm.CheckOut,
-                vm.Adults, vm.Children, ReservationSource.EnLigne, notes: vm.Notes);
-
-            if (vm.PayDeposit)
-            {
-                var deposit = Math.Round(reservation.TotalAmount * 0.3m, 2);
-                await service.AddPaymentAsync(reservation.Id, deposit, PaymentMethod.EnLigne,
-                    $"WEB-{Guid.NewGuid().ToString("N")[..8].ToUpper()}", "Acompte en ligne (simulation)");
-            }
-
-            var full = (await service.GetFullAsync(reservation.Id))!;
-            var pdf = PdfService.GenerateVoucher(full, hotel);
-            await emails.EnqueueAsync(EmailTemplates.ReservationConfirmation(full, hotel, pdf));
-            TempData["Success"] = $"Réservation {full.Reference} confirmée ! Le bon de réservation est disponible ci-dessous et un e-mail de confirmation va vous être envoyé.";
-            return RedirectToAction(nameof(Details), new { id = reservation.Id });
+            Chambre? chambre = service.ChambreLibreDuType(typeId, recherche.DateArrivee, recherche.DateDepart, recherche.NbPersonnes);
+            if (chambre == null) ViewBag.Erreur = "Plus de chambre « " + type.Nom + " » libre à ces dates.";
+            else ViewBag.Total = ReservationService.CalculerMontant(type.PrixNuit, recherche.DateArrivee, recherche.DateDepart);
         }
-        catch (BusinessException ex)
+        catch (RegleMetierException ex)
         {
-            ModelState.AddModelError("", ex.Message);
-            return await FillBookView(vm);
+            ViewBag.Erreur = ex.Message;
         }
+        return View(recherche);
     }
 
-    private async Task<IActionResult> FillBookView(BookViewModel vm)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Reserver(int typeId, RechercheModel recherche, string? notes)
     {
-        vm.RoomType = await db.RoomTypes.Include(t => t.SeasonalRates).Include(t => t.Images)
-            .AsNoTracking().FirstOrDefaultAsync(t => t.Id == vm.RoomTypeId);
-        if (vm.RoomType == null) return NotFound();
-        if (vm.CheckOut > vm.CheckIn)
-        {
-            vm.Nights = PricingService.Breakdown(vm.RoomType, vm.CheckIn, vm.CheckOut);
-            vm.AvailableRooms = (await service.GetAvailableRoomsAsync(vm.CheckIn, vm.CheckOut,
-                vm.Adults + vm.Children, vm.RoomTypeId)).Count;
-        }
-        return View("Book", vm);
-    }
-
-    public async Task<IActionResult> Details(int id)
-    {
-        var r = await service.GetFullAsync(id);
-        if (r == null || r.ClientId != User.ClientId()) return NotFound();
-        return View(r);
-    }
-
-    public async Task<IActionResult> Pdf(int id)
-    {
-        var r = await service.GetFullAsync(id);
-        if (r == null || r.ClientId != User.ClientId()) return NotFound();
-        log.LogInformation("Téléchargement du bon PDF {Reference}", r.Reference);
-        return File(PdfService.GenerateVoucher(r, hotel), "application/pdf", $"Bon-{r.Reference}.pdf");
-    }
-
-    public async Task<IActionResult> Qr(int id)
-    {
-        var r = await service.GetFullAsync(id);
-        if (r == null || r.ClientId != User.ClientId()) return NotFound();
-        return File(QrCodeService.ForReservation(r, hotel), "image/png");
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Cancel(int id)
-    {
-        var r = await service.GetFullAsync(id);
-        if (r == null || r.ClientId != User.ClientId()) return NotFound();
-        if (r.CheckIn.Date <= DateTime.Today.AddDays(2))
-        {
-            TempData["Error"] = "L'annulation en ligne n'est possible que jusqu'à 48 h avant l'arrivée. Contactez la réception.";
-            return RedirectToAction(nameof(Details), new { id });
-        }
         try
         {
-            await service.ChangeStatusAsync(id, ReservationStatus.Annulee);
-            await emails.EnqueueAsync(EmailTemplates.ReservationCancelled(r, hotel));
-            TempData["Success"] = $"La réservation {r.Reference} a été annulée.";
+            Chambre? chambre = service.ChambreLibreDuType(typeId, recherche.DateArrivee, recherche.DateDepart, recherche.NbPersonnes);
+            if (chambre == null) throw new RegleMetierException("Plus de chambre libre de ce type à ces dates.");
+
+            Reservation reservation = service.Creer(ClientId, chambre.Id, recherche.DateArrivee, recherche.DateDepart,
+                recherche.NbPersonnes, Reservation.EnLigne, notes ?? "");
+            Journal.Info("Réservation " + reservation.Reference + " créée en ligne par " + reservation.EmailClient);
+            TempData["Message"] = "Demande " + reservation.Reference + " enregistrée. La réception va la confirmer par e-mail.";
         }
-        catch (BusinessException ex) { TempData["Error"] = ex.Message; }
-        return RedirectToAction(nameof(Details), new { id });
+        catch (RegleMetierException ex)
+        {
+            TempData["Erreur"] = ex.Message;
+        }
+        return RedirectToAction("Index");
     }
 
-    [AllowAnonymous]
-    public async Task<IActionResult> Verify(string id)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Annuler(int id)
     {
-        var r = await db.Reservations.Include(x => x.Client).Include(x => x.Room).ThenInclude(x => x!.RoomType)
-            .AsNoTracking().FirstOrDefaultAsync(x => x.Reference == id);
-        return View(r);
+        Reservation? reservation = reservations.Trouver(id);
+        if (reservation == null || reservation.ClientId != ClientId) return NotFound();
+
+        try
+        {
+            reservation = service.ChangerStatut(id, Reservation.Annulee);
+            Journal.Info("Réservation " + reservation.Reference + " annulée en ligne par le client");
+            TempData["Message"] = "Réservation " + reservation.Reference + " annulée. " + EmailService.EnvoyerAnnulation(reservation);
+        }
+        catch (RegleMetierException ex)
+        {
+            TempData["Erreur"] = ex.Message;
+        }
+        return RedirectToAction("Index");
+    }
+
+    public IActionResult Bon(int id)
+    {
+        Reservation? reservation = reservations.Trouver(id);
+        if (reservation == null || reservation.ClientId != ClientId) return NotFound();
+
+        return File(PdfService.BonDeReservation(reservation), "application/pdf", "Bon-" + reservation.Reference + ".pdf");
     }
 }

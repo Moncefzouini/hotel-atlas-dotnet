@@ -1,81 +1,66 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
-using System.Windows.Threading;
-using Hotel.Admin.Views;
-using Hotel.Core.Data;
-using Hotel.Core.Logging;
-using Serilog;
+using Hotel.Admin.Fenetres;
+using Hotel.Core.Donnees;
+using Hotel.Core.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace Hotel.Admin;
 
 public partial class App : Application
 {
-    private readonly CancellationTokenSource _cts = new();
-
-    protected override async void OnStartup(StartupEventArgs e)
+    protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var fr = CultureInfo.GetCultureInfo("fr-FR");
-        CultureInfo.DefaultThreadCurrentCulture = fr;
-        CultureInfo.DefaultThreadCurrentUICulture = fr;
-        Thread.CurrentThread.CurrentCulture = fr;
-        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(fr.IetfLanguageTag)));
-        Helpers.UiFixes.FrenchDatePickers();
 
-        DispatcherUnhandledException += OnUnhandled;
+        CultureInfo francais = new CultureInfo("fr-FR");
+        CultureInfo.DefaultThreadCurrentCulture = francais;
+        CultureInfo.DefaultThreadCurrentUICulture = francais;
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("fr-FR")));
+
+        IConfiguration config = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json")
+            .AddJsonFile("appsettings.Local.json", optional: true)
+            .Build();
+
+        BaseDeDonnees.ChaineConnexion = config["ConnectionStrings:Hotel"]!;
+        EmailService.Utilisateur = config["Smtp:Utilisateur"] ?? "";
+        EmailService.MotDePasseSmtp = config["Smtp:MotDePasse"] ?? "";
+        Journal.Application = "Admin";
 
         try
         {
-            AppServices.Initialize();
-            LogConfig.Init("admin", AppServices.CreateDb);
-            Log.Information("Démarrage du back-office");
-            await using (var db = AppServices.CreateDb())
-                await DbSeeder.InitializeAsync(db);
-            _ = Task.Run(() => AppServices.Emails.RunAsync(_cts.Token));
+            BaseDeDonnees.Initialiser();
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Initialisation impossible");
-            MessageBox.Show($"Impossible d'initialiser l'application :\n{ex.Message}", "Erreur",
+            MessageBox.Show("Impossible d'ouvrir la base de données :\n" + ex.Message, "Hôtel Atlas",
                 MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown(1);
+            Shutdown();
             return;
         }
 
-        ShowLogin();
+        AfficherConnexion();
     }
 
-    public void ShowLogin()
+    private void AfficherConnexion()
     {
-        var login = new LoginWindow();
-        if (login.ShowDialog() == true)
+        LoginWindow connexion = new LoginWindow();
+        if (connexion.ShowDialog() != true)
         {
-            var main = new MainWindow();
-            main.Closed += (_, _) =>
-            {
-                if (main.LoggedOut) ShowLogin();
-                else Shutdown();
-            };
-            main.Show();
+            Shutdown();
+            return;
         }
-        else Shutdown();
-    }
 
-    private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
-    {
-        Log.Error(e.Exception, "Erreur non gérée");
-        MessageBox.Show($"Une erreur inattendue est survenue :\n{e.Exception.GetBaseException().Message}",
-            "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
-        e.Handled = true;
-    }
-
-    protected override void OnExit(ExitEventArgs e)
-    {
-        _cts.CancelAfter(TimeSpan.FromSeconds(3));
-        Log.Information("Arrêt du back-office");
-        Log.CloseAndFlush();
-        base.OnExit(e);
+        MainWindow principale = new MainWindow();
+        principale.Closed += (s, e) =>
+        {
+            if (principale.Deconnecte) AfficherConnexion();
+            else Shutdown();
+        };
+        principale.Show();
     }
 }

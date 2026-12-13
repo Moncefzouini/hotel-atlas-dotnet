@@ -1,0 +1,64 @@
+<UserControl x:Class="Hotel.Admin.Pages.TableauBordPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <TextBlock Text="Tableau de bord" Style="{StaticResource Titre}"/>
+            <Button Content="↻ Actualiser" Margin="15,0,0,12" Click="Actualiser_Click"/>
+        </StackPanel>
+
+        <UniformGrid DockPanel.Dock="Top" Columns="4">
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Taux d'occupation" Foreground="Gray"/>
+                    <TextBlock x:Name="txtOccupation" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Marine}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Arrivées du jour" Foreground="Gray"/>
+                    <TextBlock x:Name="txtArrivees" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Marine}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Départs du jour" Foreground="Gray"/>
+                    <TextBlock x:Name="txtDeparts" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Marine}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="En attente de confirmation" Foreground="Gray"/>
+                    <TextBlock x:Name="txtAttente" FontSize="26" FontWeight="Bold" Foreground="#B45309"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Encaissé ce mois (MAD)" Foreground="Gray"/>
+                    <TextBlock x:Name="txtEncaisse" FontSize="26" FontWeight="Bold" Foreground="#2E7D32"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Carte}">
+                <StackPanel>
+                    <TextBlock Text="Clients" Foreground="Gray"/>
+                    <TextBlock x:Name="txtClients" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Marine}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Margin="0,0,10,0">
+                <TextBlock DockPanel.Dock="Top" Text="Réservations par statut" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <DataGrid x:Name="grilleStatuts" AutoGenerateColumns="True"/>
+            </DockPanel>
+            <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" Text="Dernières actions (journal)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <DataGrid x:Name="grilleJournal" AutoGenerateColumns="True"/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

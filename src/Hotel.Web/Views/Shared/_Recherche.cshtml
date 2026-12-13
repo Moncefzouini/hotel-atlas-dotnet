@@ -1,0 +1,21 @@
+@model RechercheModel
+<form asp-controller="Chambres" asp-action="Index" method="get" class="card shadow-soft p-3">
+    <input type="hidden" name="chercher" value="true" />
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="DateArrivee" class="form-label">Arrivée</label>
+            <input asp-for="DateArrivee" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DateDepart" class="form-label">Départ</label>
+            <input asp-for="DateDepart" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label asp-for="NbPersonnes" class="form-label">Personnes</label>
+            <input asp-for="NbPersonnes" class="form-control" min="1" max="10" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-gold w-100">Rechercher</button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,21 @@
+<UserControl x:Class="Hotel.Admin.Pages.TypesChambrePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Types de chambres" Style="{StaticResource Titre}"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="＋ Ajouter" Style="{StaticResource Principal}" Click="Ajouter_Click"/>
+            <Button Content="Modifier" Click="Modifier_Click"/>
+            <Button Content="Supprimer" Style="{StaticResource Danger}" Click="Supprimer_Click"/>
+        </StackPanel>
+        <DataGrid x:Name="grille" MouseDoubleClick="Modifier_Click">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*"/>
+                <DataGridTextColumn Header="Capacité" Binding="{Binding Capacite}" Width="80"/>
+                <DataGridTextColumn Header="Surface (m²)" Binding="{Binding Superficie}" Width="100"/>
+                <DataGridTextColumn Header="Prix / nuit" Binding="{Binding PrixNuit, StringFormat=N0}" Width="100"/>
+                <DataGridTextColumn Header="Équipements" Binding="{Binding Equipements}" Width="3*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
